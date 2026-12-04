@@ -1,7 +1,7 @@
 {
   "name": "学生画像与科研推荐系统",
   "code": "research_compass",
-  "version": "0.1",
+  "version": "0.2",
   "stage": "CDM",
   "groups": {
     "identity": {
@@ -41,44 +41,63 @@
           "name": "唯一标识",
           "type": "identifier",
           "required": true,
-          "primary": true
+          "primary": true,
+          "sql_type": "bigint",
+          "sql_default": "identity"
         },
         {
           "code": "login_name",
           "name": "登录名",
           "type": "text",
-          "required": true
+          "required": true,
+          "sql_type": "varchar(64)"
         },
         {
           "code": "password_hash",
           "name": "密码散列",
           "type": "text",
-          "required": true
+          "required": true,
+          "sql_type": "varchar(255)"
         },
         {
           "code": "display_name",
           "name": "显示姓名",
           "type": "text",
-          "required": true
+          "required": true,
+          "sql_type": "varchar(80)"
         },
         {
           "code": "role",
           "name": "用户角色",
           "type": "code",
-          "required": true
+          "required": true,
+          "sql_type": "varchar(24)"
         },
         {
           "code": "status",
           "name": "账户状态",
           "type": "code",
-          "required": true
+          "required": true,
+          "sql_type": "varchar(24)",
+          "sql_default": "'active'"
         },
         {
           "code": "created_at",
           "name": "创建时间",
           "type": "datetime",
-          "required": true
+          "required": true,
+          "sql_type": "timestamptz",
+          "sql_default": "CURRENT_TIMESTAMP"
         }
+      ],
+      "unique_constraints": [
+        [
+          "login_name"
+        ]
+      ],
+      "check_constraints": [
+        "role IN ('student','mentor','admin')",
+        "status IN ('active','disabled')"
       ]
     },
     {
@@ -92,33 +111,48 @@
           "name": "唯一标识",
           "type": "identifier",
           "required": true,
-          "primary": true
+          "primary": true,
+          "sql_type": "bigint",
+          "sql_default": "identity"
         },
         {
           "code": "student_no",
           "name": "学号",
           "type": "text",
-          "required": true
+          "required": true,
+          "sql_type": "varchar(32)"
         },
         {
           "code": "major",
           "name": "专业",
           "type": "text",
-          "required": true
+          "required": true,
+          "sql_type": "text"
         },
         {
           "code": "cohort",
           "name": "入学年级",
           "type": "integer",
-          "required": true
+          "required": true,
+          "sql_type": "smallint"
         },
         {
           "code": "bio",
           "name": "自我介绍",
           "type": "text",
-          "required": false
+          "required": false,
+          "sql_type": "text"
         }
-      ]
+      ],
+      "unique_constraints": [
+        [
+          "account_id"
+        ],
+        [
+          "student_no"
+        ]
+      ],
+      "check_constraints": []
     },
     {
       "code": "mentor",
@@ -131,33 +165,48 @@
           "name": "唯一标识",
           "type": "identifier",
           "required": true,
-          "primary": true
+          "primary": true,
+          "sql_type": "bigint",
+          "sql_default": "identity"
         },
         {
           "code": "staff_no",
           "name": "教师编号",
           "type": "text",
-          "required": true
+          "required": true,
+          "sql_type": "varchar(32)"
         },
         {
           "code": "department",
           "name": "院系或单位",
           "type": "text",
-          "required": true
+          "required": true,
+          "sql_type": "text"
         },
         {
           "code": "title",
           "name": "职称",
           "type": "text",
-          "required": true
+          "required": true,
+          "sql_type": "text"
         },
         {
           "code": "bio",
           "name": "研究方向介绍",
           "type": "text",
-          "required": true
+          "required": true,
+          "sql_type": "text"
         }
-      ]
+      ],
+      "unique_constraints": [
+        [
+          "account_id"
+        ],
+        [
+          "staff_no"
+        ]
+      ],
+      "check_constraints": []
     },
     {
       "code": "course",
@@ -170,26 +219,39 @@
           "name": "唯一标识",
           "type": "identifier",
           "required": true,
-          "primary": true
+          "primary": true,
+          "sql_type": "bigint",
+          "sql_default": "identity"
         },
         {
           "code": "course_code",
           "name": "课程代码",
           "type": "text",
-          "required": true
+          "required": true,
+          "sql_type": "varchar(32)"
         },
         {
           "code": "course_name",
           "name": "课程名称",
           "type": "text",
-          "required": true
+          "required": true,
+          "sql_type": "text"
         },
         {
           "code": "credits",
           "name": "学分",
           "type": "decimal",
-          "required": true
+          "required": true,
+          "sql_type": "numeric(4,1)"
         }
+      ],
+      "unique_constraints": [
+        [
+          "course_code"
+        ]
+      ],
+      "check_constraints": [
+        "credits > 0"
       ]
     },
     {
@@ -203,26 +265,42 @@
           "name": "唯一标识",
           "type": "identifier",
           "required": true,
-          "primary": true
+          "primary": true,
+          "sql_type": "bigint",
+          "sql_default": "identity"
         },
         {
           "code": "term",
           "name": "学期",
           "type": "text",
-          "required": true
+          "required": true,
+          "sql_type": "varchar(24)"
         },
         {
           "code": "grade",
           "name": "成绩",
           "type": "decimal",
-          "required": true
+          "required": true,
+          "sql_type": "numeric(5,2)"
         },
         {
           "code": "recorded_at",
           "name": "录入时间",
           "type": "datetime",
-          "required": true
+          "required": true,
+          "sql_type": "timestamptz",
+          "sql_default": "CURRENT_TIMESTAMP"
         }
+      ],
+      "unique_constraints": [
+        [
+          "student_id",
+          "course_id",
+          "term"
+        ]
+      ],
+      "check_constraints": [
+        "grade BETWEEN 0 AND 100"
       ]
     },
     {
@@ -236,33 +314,46 @@
           "name": "唯一标识",
           "type": "identifier",
           "required": true,
-          "primary": true
+          "primary": true,
+          "sql_type": "bigint",
+          "sql_default": "identity"
         },
         {
           "code": "competition_name",
           "name": "竞赛名称",
           "type": "text",
-          "required": true
+          "required": true,
+          "sql_type": "text"
         },
         {
           "code": "competition_level",
           "name": "竞赛级别",
           "type": "code",
-          "required": true
+          "required": true,
+          "sql_type": "varchar(24)"
         },
         {
           "code": "season",
           "name": "赛季",
           "type": "text",
-          "required": true
+          "required": true,
+          "sql_type": "text"
         },
         {
           "code": "organizer",
           "name": "主办方",
           "type": "text",
-          "required": true
+          "required": true,
+          "sql_type": "text"
         }
-      ]
+      ],
+      "unique_constraints": [
+        [
+          "competition_name",
+          "season"
+        ]
+      ],
+      "check_constraints": []
     },
     {
       "code": "competition_record",
@@ -275,27 +366,39 @@
           "name": "唯一标识",
           "type": "identifier",
           "required": true,
-          "primary": true
+          "primary": true,
+          "sql_type": "bigint",
+          "sql_default": "identity"
         },
         {
           "code": "member_role",
           "name": "参赛角色",
           "type": "text",
-          "required": true
+          "required": true,
+          "sql_type": "text"
         },
         {
           "code": "award",
           "name": "奖项或参与情况",
           "type": "text",
-          "required": true
+          "required": true,
+          "sql_type": "text"
         },
         {
           "code": "participated_on",
           "name": "参与日期",
           "type": "date",
-          "required": true
+          "required": true,
+          "sql_type": "date"
         }
-      ]
+      ],
+      "unique_constraints": [
+        [
+          "student_id",
+          "competition_id"
+        ]
+      ],
+      "check_constraints": []
     },
     {
       "code": "research_project",
@@ -308,44 +411,57 @@
           "name": "唯一标识",
           "type": "identifier",
           "required": true,
-          "primary": true
+          "primary": true,
+          "sql_type": "bigint",
+          "sql_default": "identity"
         },
         {
           "code": "project_title",
           "name": "课题名称",
           "type": "text",
-          "required": true
+          "required": true,
+          "sql_type": "text"
         },
         {
           "code": "research_direction",
           "name": "研究方向",
           "type": "text",
-          "required": true
+          "required": true,
+          "sql_type": "text"
         },
         {
           "code": "summary",
           "name": "课题简介",
           "type": "text",
-          "required": true
+          "required": true,
+          "sql_type": "text"
         },
         {
           "code": "status",
           "name": "课题状态",
           "type": "code",
-          "required": true
+          "required": true,
+          "sql_type": "varchar(24)"
         },
         {
           "code": "starts_on",
           "name": "开始日期",
           "type": "date",
-          "required": true
+          "required": true,
+          "sql_type": "date"
         },
         {
           "code": "ends_on",
           "name": "结束日期",
           "type": "date",
-          "required": false
+          "required": false,
+          "sql_type": "date"
         }
+      ],
+      "unique_constraints": [],
+      "check_constraints": [
+        "status IN ('planned','ongoing','completed')",
+        "ends_on IS NULL OR ends_on >= starts_on"
       ]
     },
     {
@@ -359,32 +475,47 @@
           "name": "唯一标识",
           "type": "identifier",
           "required": true,
-          "primary": true
+          "primary": true,
+          "sql_type": "bigint",
+          "sql_default": "identity"
         },
         {
           "code": "member_role",
           "name": "参与角色",
           "type": "text",
-          "required": true
+          "required": true,
+          "sql_type": "text"
         },
         {
           "code": "contribution",
           "name": "具体贡献",
           "type": "text",
-          "required": true
+          "required": true,
+          "sql_type": "text"
         },
         {
           "code": "joined_on",
           "name": "加入日期",
           "type": "date",
-          "required": true
+          "required": true,
+          "sql_type": "date"
         },
         {
           "code": "left_on",
           "name": "退出日期",
           "type": "date",
-          "required": false
+          "required": false,
+          "sql_type": "date"
         }
+      ],
+      "unique_constraints": [
+        [
+          "student_id",
+          "project_id"
+        ]
+      ],
+      "check_constraints": [
+        "left_on IS NULL OR left_on >= joined_on"
       ]
     },
     {
@@ -398,26 +529,39 @@
           "name": "唯一标识",
           "type": "identifier",
           "required": true,
-          "primary": true
+          "primary": true,
+          "sql_type": "bigint",
+          "sql_default": "identity"
         },
         {
           "code": "category_code",
           "name": "分类代码",
           "type": "code",
-          "required": true
+          "required": true,
+          "sql_type": "varchar(24)"
         },
         {
           "code": "category_name",
           "name": "分类名称",
           "type": "text",
-          "required": true
+          "required": true,
+          "sql_type": "text"
         },
         {
           "code": "description",
           "name": "分类说明",
           "type": "text",
-          "required": true
+          "required": true,
+          "sql_type": "text"
         }
+      ],
+      "unique_constraints": [
+        [
+          "category_code"
+        ]
+      ],
+      "check_constraints": [
+        "category_code IN ('course','skill','competition','research')"
       ]
     },
     {
@@ -431,27 +575,42 @@
           "name": "唯一标识",
           "type": "identifier",
           "required": true,
-          "primary": true
+          "primary": true,
+          "sql_type": "bigint",
+          "sql_default": "identity"
         },
         {
           "code": "tag_code",
           "name": "标签代码",
           "type": "code",
-          "required": true
+          "required": true,
+          "sql_type": "varchar(64)"
         },
         {
           "code": "tag_name",
           "name": "标签名称",
           "type": "text",
-          "required": true
+          "required": true,
+          "sql_type": "varchar(80)"
         },
         {
           "code": "description",
           "name": "能力等级说明",
           "type": "text",
-          "required": true
+          "required": true,
+          "sql_type": "text"
         }
-      ]
+      ],
+      "unique_constraints": [
+        [
+          "tag_code"
+        ],
+        [
+          "category_id",
+          "tag_name"
+        ]
+      ],
+      "check_constraints": []
     },
     {
       "code": "student_tag",
@@ -464,26 +623,43 @@
           "name": "唯一标识",
           "type": "identifier",
           "required": true,
-          "primary": true
+          "primary": true,
+          "sql_type": "bigint",
+          "sql_default": "identity"
         },
         {
           "code": "level",
           "name": "能力等级",
           "type": "integer",
-          "required": true
+          "required": true,
+          "sql_type": "smallint"
         },
         {
           "code": "review_status",
           "name": "审核状态",
           "type": "code",
-          "required": true
+          "required": true,
+          "sql_type": "varchar(24)",
+          "sql_default": "'pending'"
         },
         {
           "code": "submitted_at",
           "name": "提交时间",
           "type": "datetime",
-          "required": true
+          "required": true,
+          "sql_type": "timestamptz",
+          "sql_default": "CURRENT_TIMESTAMP"
         }
+      ],
+      "unique_constraints": [
+        [
+          "student_id",
+          "tag_id"
+        ]
+      ],
+      "check_constraints": [
+        "level BETWEEN 1 AND 5",
+        "review_status IN ('pending','approved','rejected')"
       ]
     },
     {
@@ -497,26 +673,36 @@
           "name": "唯一标识",
           "type": "identifier",
           "required": true,
-          "primary": true
+          "primary": true,
+          "sql_type": "bigint",
+          "sql_default": "identity"
         },
         {
           "code": "evidence_kind",
           "name": "证据类型",
           "type": "code",
-          "required": true
+          "required": true,
+          "sql_type": "varchar(24)"
         },
         {
           "code": "description",
           "name": "证据说明",
           "type": "text",
-          "required": true
+          "required": true,
+          "sql_type": "text"
         },
         {
           "code": "submitted_at",
           "name": "提交时间",
           "type": "datetime",
-          "required": true
+          "required": true,
+          "sql_type": "timestamptz",
+          "sql_default": "CURRENT_TIMESTAMP"
         }
+      ],
+      "unique_constraints": [],
+      "check_constraints": [
+        "(evidence_kind = 'self' AND num_nonnulls(course_record_id, competition_record_id, research_record_id) = 0) OR (evidence_kind = 'course' AND course_record_id IS NOT NULL AND num_nonnulls(course_record_id, competition_record_id, research_record_id) = 1) OR (evidence_kind = 'competition' AND competition_record_id IS NOT NULL AND num_nonnulls(course_record_id, competition_record_id, research_record_id) = 1) OR (evidence_kind = 'research' AND research_record_id IS NOT NULL AND num_nonnulls(course_record_id, competition_record_id, research_record_id) = 1)"
       ]
     },
     {
@@ -530,26 +716,36 @@
           "name": "唯一标识",
           "type": "identifier",
           "required": true,
-          "primary": true
+          "primary": true,
+          "sql_type": "bigint",
+          "sql_default": "identity"
         },
         {
           "code": "decision",
           "name": "审核结论",
           "type": "code",
-          "required": true
+          "required": true,
+          "sql_type": "varchar(24)"
         },
         {
           "code": "comment",
           "name": "审核意见",
           "type": "text",
-          "required": true
+          "required": true,
+          "sql_type": "text"
         },
         {
           "code": "reviewed_at",
           "name": "审核时间",
           "type": "datetime",
-          "required": true
+          "required": true,
+          "sql_type": "timestamptz",
+          "sql_default": "CURRENT_TIMESTAMP"
         }
+      ],
+      "unique_constraints": [],
+      "check_constraints": [
+        "decision IN ('approved','rejected')"
       ]
     },
     {
@@ -563,20 +759,34 @@
           "name": "唯一标识",
           "type": "identifier",
           "required": true,
-          "primary": true
+          "primary": true,
+          "sql_type": "bigint",
+          "sql_default": "identity"
         },
         {
           "code": "priority",
           "name": "兴趣优先级",
           "type": "integer",
-          "required": true
+          "required": true,
+          "sql_type": "smallint"
         },
         {
           "code": "created_at",
           "name": "设置时间",
           "type": "datetime",
-          "required": true
+          "required": true,
+          "sql_type": "timestamptz",
+          "sql_default": "CURRENT_TIMESTAMP"
         }
+      ],
+      "unique_constraints": [
+        [
+          "student_id",
+          "tag_id"
+        ]
+      ],
+      "check_constraints": [
+        "priority BETWEEN 1 AND 5"
       ]
     },
     {
@@ -590,44 +800,69 @@
           "name": "唯一标识",
           "type": "identifier",
           "required": true,
-          "primary": true
+          "primary": true,
+          "sql_type": "bigint",
+          "sql_default": "identity"
         },
         {
           "code": "target_kind",
           "name": "对象类型",
           "type": "code",
-          "required": true
+          "required": true,
+          "sql_type": "varchar(24)"
         },
         {
           "code": "headline",
           "name": "展示标题",
           "type": "text",
-          "required": true
+          "required": true,
+          "sql_type": "text"
         },
         {
           "code": "summary",
           "name": "推荐对象简介",
           "type": "text",
-          "required": true
+          "required": true,
+          "sql_type": "text"
         },
         {
           "code": "status",
           "name": "发布状态",
           "type": "code",
-          "required": true
+          "required": true,
+          "sql_type": "varchar(24)",
+          "sql_default": "'draft'"
         },
         {
           "code": "deadline",
           "name": "截止时间",
           "type": "datetime",
-          "required": false
+          "required": false,
+          "sql_type": "timestamptz"
         },
         {
           "code": "created_at",
           "name": "创建时间",
           "type": "datetime",
-          "required": true
+          "required": true,
+          "sql_type": "timestamptz",
+          "sql_default": "CURRENT_TIMESTAMP"
         }
+      ],
+      "unique_constraints": [
+        [
+          "mentor_id"
+        ],
+        [
+          "project_id"
+        ],
+        [
+          "competition_id"
+        ]
+      ],
+      "check_constraints": [
+        "status IN ('draft','published','closed')",
+        "(target_kind = 'mentor' AND mentor_id IS NOT NULL AND num_nonnulls(mentor_id, project_id, competition_id) = 1) OR (target_kind = 'project' AND project_id IS NOT NULL AND num_nonnulls(mentor_id, project_id, competition_id) = 1) OR (target_kind = 'competition' AND competition_id IS NOT NULL AND num_nonnulls(mentor_id, project_id, competition_id) = 1)"
       ]
     },
     {
@@ -641,20 +876,34 @@
           "name": "唯一标识",
           "type": "identifier",
           "required": true,
-          "primary": true
+          "primary": true,
+          "sql_type": "bigint",
+          "sql_default": "identity"
         },
         {
           "code": "required_level",
           "name": "要求等级",
           "type": "integer",
-          "required": true
+          "required": true,
+          "sql_type": "smallint"
         },
         {
           "code": "importance",
           "name": "重要性",
           "type": "integer",
-          "required": true
+          "required": true,
+          "sql_type": "smallint"
         }
+      ],
+      "unique_constraints": [
+        [
+          "target_id",
+          "tag_id"
+        ]
+      ],
+      "check_constraints": [
+        "required_level BETWEEN 1 AND 5",
+        "importance BETWEEN 1 AND 5"
       ]
     },
     {
@@ -668,44 +917,62 @@
           "name": "唯一标识",
           "type": "identifier",
           "required": true,
-          "primary": true
+          "primary": true,
+          "sql_type": "bigint",
+          "sql_default": "identity"
         },
         {
           "code": "version_code",
           "name": "版本号",
           "type": "text",
-          "required": true
+          "required": true,
+          "sql_type": "varchar(32)"
         },
         {
           "code": "policy_name",
           "name": "策略名称",
           "type": "text",
-          "required": true
+          "required": true,
+          "sql_type": "text"
         },
         {
           "code": "ability_weight",
           "name": "能力权重",
           "type": "decimal",
-          "required": true
+          "required": true,
+          "sql_type": "numeric(3,2)"
         },
         {
           "code": "interest_weight",
           "name": "兴趣权重",
           "type": "decimal",
-          "required": true
+          "required": true,
+          "sql_type": "numeric(3,2)"
         },
         {
           "code": "is_active",
           "name": "当前启用",
           "type": "boolean",
-          "required": true
+          "required": true,
+          "sql_type": "boolean",
+          "sql_default": "false"
         },
         {
           "code": "created_at",
           "name": "创建时间",
           "type": "datetime",
-          "required": true
+          "required": true,
+          "sql_type": "timestamptz",
+          "sql_default": "CURRENT_TIMESTAMP"
         }
+      ],
+      "unique_constraints": [
+        [
+          "version_code"
+        ]
+      ],
+      "check_constraints": [
+        "ability_weight BETWEEN 0 AND 1 AND interest_weight BETWEEN 0 AND 1 AND ability_weight + interest_weight = 1"
       ]
     },
     {
@@ -719,26 +986,41 @@
           "name": "唯一标识",
           "type": "identifier",
           "required": true,
-          "primary": true
+          "primary": true,
+          "sql_type": "bigint",
+          "sql_default": "identity"
         },
         {
           "code": "version_no",
           "name": "学生内版本号",
           "type": "integer",
-          "required": true
+          "required": true,
+          "sql_type": "integer"
         },
         {
           "code": "snapshot_data",
           "name": "历史画像内容",
           "type": "document",
-          "required": true
+          "required": true,
+          "sql_type": "jsonb"
         },
         {
           "code": "created_at",
           "name": "生成时间",
           "type": "datetime",
-          "required": true
+          "required": true,
+          "sql_type": "timestamptz",
+          "sql_default": "CURRENT_TIMESTAMP"
         }
+      ],
+      "unique_constraints": [
+        [
+          "student_id",
+          "version_no"
+        ]
+      ],
+      "check_constraints": [
+        "version_no > 0"
       ]
     },
     {
@@ -752,15 +1034,21 @@
           "name": "唯一标识",
           "type": "identifier",
           "required": true,
-          "primary": true
+          "primary": true,
+          "sql_type": "bigint",
+          "sql_default": "identity"
         },
         {
           "code": "generated_at",
           "name": "生成时间",
           "type": "datetime",
-          "required": true
+          "required": true,
+          "sql_type": "timestamptz",
+          "sql_default": "CURRENT_TIMESTAMP"
         }
-      ]
+      ],
+      "unique_constraints": [],
+      "check_constraints": []
     },
     {
       "code": "recommendation_item",
@@ -773,32 +1061,47 @@
           "name": "唯一标识",
           "type": "identifier",
           "required": true,
-          "primary": true
+          "primary": true,
+          "sql_type": "bigint",
+          "sql_default": "identity"
         },
         {
           "code": "ability_score",
           "name": "能力得分",
           "type": "decimal",
-          "required": true
+          "required": true,
+          "sql_type": "numeric(5,2)"
         },
         {
           "code": "interest_score",
           "name": "兴趣得分",
           "type": "decimal",
-          "required": true
+          "required": true,
+          "sql_type": "numeric(5,2)"
         },
         {
           "code": "total_score",
           "name": "综合得分",
           "type": "decimal",
-          "required": true
+          "required": true,
+          "sql_type": "numeric(5,2)"
         },
         {
           "code": "explanation_data",
           "name": "评分解释及要求快照",
           "type": "document",
-          "required": true
+          "required": true,
+          "sql_type": "jsonb"
         }
+      ],
+      "unique_constraints": [
+        [
+          "run_id",
+          "target_id"
+        ]
+      ],
+      "check_constraints": [
+        "ability_score BETWEEN 0 AND 100 AND interest_score BETWEEN 0 AND 100 AND total_score BETWEEN 0 AND 100"
       ]
     },
     {
@@ -812,26 +1115,36 @@
           "name": "唯一标识",
           "type": "identifier",
           "required": true,
-          "primary": true
+          "primary": true,
+          "sql_type": "bigint",
+          "sql_default": "identity"
         },
         {
           "code": "action",
           "name": "反馈类型",
           "type": "code",
-          "required": true
+          "required": true,
+          "sql_type": "varchar(24)"
         },
         {
           "code": "reason",
           "name": "反馈理由",
           "type": "text",
-          "required": false
+          "required": false,
+          "sql_type": "text"
         },
         {
           "code": "occurred_at",
           "name": "发生时间",
           "type": "datetime",
-          "required": true
+          "required": true,
+          "sql_type": "timestamptz",
+          "sql_default": "CURRENT_TIMESTAMP"
         }
+      ],
+      "unique_constraints": [],
+      "check_constraints": [
+        "action IN ('click','interested','not_interested')"
       ]
     },
     {
@@ -845,32 +1158,51 @@
           "name": "唯一标识",
           "type": "identifier",
           "required": true,
-          "primary": true
+          "primary": true,
+          "sql_type": "bigint",
+          "sql_default": "identity"
         },
         {
           "code": "scope",
           "name": "资料范围",
           "type": "code",
-          "required": true
+          "required": true,
+          "sql_type": "varchar(24)"
         },
         {
           "code": "granted_at",
           "name": "授权时间",
           "type": "datetime",
-          "required": true
+          "required": true,
+          "sql_type": "timestamptz",
+          "sql_default": "CURRENT_TIMESTAMP"
         },
         {
           "code": "expires_at",
           "name": "到期时间",
           "type": "datetime",
-          "required": false
+          "required": false,
+          "sql_type": "timestamptz"
         },
         {
           "code": "revoked_at",
           "name": "撤销时间",
           "type": "datetime",
-          "required": false
+          "required": false,
+          "sql_type": "timestamptz"
         }
+      ],
+      "unique_constraints": [
+        [
+          "student_id",
+          "mentor_id",
+          "scope"
+        ]
+      ],
+      "check_constraints": [
+        "scope IN ('profile','course','competition','research')",
+        "expires_at IS NULL OR expires_at > granted_at",
+        "revoked_at IS NULL OR revoked_at >= granted_at"
       ]
     }
   ],
@@ -1181,5 +1513,11 @@
       "parent_optional": false,
       "child_unique": false
     }
-  ]
+  ],
+  "physical_model": {
+    "dbms": "PostgreSQL 18",
+    "database": "research_compass",
+    "schema": "compass",
+    "management_tool": "pgAdmin 4"
+  }
 }

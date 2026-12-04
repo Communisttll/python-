@@ -1,0 +1,14 @@
+{
+  "Servers": {
+    "1": {
+      "Name": "Research Compass \u9879\u76ee\u6570\u636e\u5e93",
+      "Group": "\u6570\u636e\u5e93\u8bfe\u7a0b\u8bbe\u8ba1",
+      "Host": "127.0.0.1",
+      "Port": 55433,
+      "MaintenanceDB": "research_compass",
+      "Username": "compass_owner",
+      "SSLMode": "prefer",
+      "PassFile": "D:/SQL/research-compass/.runtime/pgadmin/project.pgpass"
+    }
+  }
+}

@@ -2,7 +2,7 @@
 
 ## 建模边界
 
-本阶段的 CDM 描述业务实体、主要属性和关系基数，不提前加入 MySQL 特有类型、索引或存储过程。结构化源文件为 `models/conceptual-model.json`；图和字典由同一模型生成。
+本阶段的 CDM 描述业务实体、主要属性和关系基数，不提前加入 数据库特有类型、索引或存储过程。结构化源文件为 `models/conceptual-model.json`；图和字典由同一模型生成。
 
 模型包含 23 个实体，包含具有独立业务属性的关联实体，例如课程成绩记录、科研参与记录和机会标签要求。视图、索引、触发器和存储过程不计入实体数量。完整属性及关系见 [实体与关系字典](03-model-dictionary.md)。
 
@@ -61,4 +61,4 @@ LDM 阶段为关系迁移外键，定义候选键、可空性和规范化关系�
 
 快照内容和结果计算明细是有意保留的历史投影，后续可采用 JSON 存储。它们不取代课程、标签、要求等规范化基础表。实时画像使用普通聚合视图，按需查询详情。
 
-下一阶段在 PowerDesigner 中落实原生 CDM、检查模型，再生成 LDM 与 MySQL PDM。当前 SVG、Mermaid 和 JSON 是概念设计产物，不宣称已经通过 PowerDesigner 的 Check Model 或 MySQL 执行验证。
+概念设计之后已完成 PowerDesigner 原生 CDM、LDM、PostgreSQL PDM 和数据库执行验证。SVG、Mermaid 与 JSON 用于概念设计和模型维护；原生模型及运行证据见 [数据库运行与验证](05-database-runbook.md)。下一阶段实现应用交互。

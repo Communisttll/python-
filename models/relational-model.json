@@ -1,0 +1,1747 @@
+{
+  "dbms": {
+    "dbms": "PostgreSQL 18",
+    "database": "research_compass",
+    "schema": "compass",
+    "management_tool": "pgAdmin 4"
+  },
+  "tables": [
+    {
+      "code": "account",
+      "name": "账户",
+      "description": "统一登录身份与角色；管理员直接使用账户角色。",
+      "columns": [
+        {
+          "code": "account_id",
+          "name": "唯一标识",
+          "type": "identifier",
+          "required": true,
+          "primary": true,
+          "sql_type": "bigint",
+          "sql_default": "identity"
+        },
+        {
+          "code": "login_name",
+          "name": "登录名",
+          "type": "text",
+          "required": true,
+          "sql_type": "varchar(64)"
+        },
+        {
+          "code": "password_hash",
+          "name": "密码散列",
+          "type": "text",
+          "required": true,
+          "sql_type": "varchar(255)"
+        },
+        {
+          "code": "display_name",
+          "name": "显示姓名",
+          "type": "text",
+          "required": true,
+          "sql_type": "varchar(80)"
+        },
+        {
+          "code": "role",
+          "name": "用户角色",
+          "type": "code",
+          "required": true,
+          "sql_type": "varchar(24)"
+        },
+        {
+          "code": "status",
+          "name": "账户状态",
+          "type": "code",
+          "required": true,
+          "sql_type": "varchar(24)",
+          "sql_default": "'active'"
+        },
+        {
+          "code": "created_at",
+          "name": "创建时间",
+          "type": "datetime",
+          "required": true,
+          "sql_type": "timestamptz",
+          "sql_default": "CURRENT_TIMESTAMP"
+        }
+      ],
+      "unique_constraints": [
+        [
+          "login_name"
+        ]
+      ],
+      "check_constraints": [
+        "role IN ('student','mentor','admin')",
+        "status IN ('active','disabled')"
+      ],
+      "foreign_keys": []
+    },
+    {
+      "code": "student",
+      "name": "学生",
+      "description": "学生业务档案，姓名从账户获取。",
+      "columns": [
+        {
+          "code": "student_id",
+          "name": "唯一标识",
+          "type": "identifier",
+          "required": true,
+          "primary": true,
+          "sql_type": "bigint",
+          "sql_default": "identity"
+        },
+        {
+          "code": "student_no",
+          "name": "学号",
+          "type": "text",
+          "required": true,
+          "sql_type": "varchar(32)"
+        },
+        {
+          "code": "major",
+          "name": "专业",
+          "type": "text",
+          "required": true,
+          "sql_type": "text"
+        },
+        {
+          "code": "cohort",
+          "name": "入学年级",
+          "type": "integer",
+          "required": true,
+          "sql_type": "smallint"
+        },
+        {
+          "code": "bio",
+          "name": "自我介绍",
+          "type": "text",
+          "required": false,
+          "sql_type": "text"
+        },
+        {
+          "code": "account_id",
+          "name": "对应学生档案",
+          "type": "identifier",
+          "sql_type": "bigint",
+          "required": true,
+          "reference": "account.account_id"
+        }
+      ],
+      "unique_constraints": [
+        [
+          "account_id"
+        ],
+        [
+          "student_no"
+        ]
+      ],
+      "check_constraints": [],
+      "foreign_keys": [
+        {
+          "name": "fk_r01",
+          "code": "R01",
+          "column": "account_id",
+          "parent": "account",
+          "parent_column": "account_id",
+          "label": "对应学生档案"
+        }
+      ]
+    },
+    {
+      "code": "mentor",
+      "name": "导师",
+      "description": "教师或导师业务档案。",
+      "columns": [
+        {
+          "code": "mentor_id",
+          "name": "唯一标识",
+          "type": "identifier",
+          "required": true,
+          "primary": true,
+          "sql_type": "bigint",
+          "sql_default": "identity"
+        },
+        {
+          "code": "staff_no",
+          "name": "教师编号",
+          "type": "text",
+          "required": true,
+          "sql_type": "varchar(32)"
+        },
+        {
+          "code": "department",
+          "name": "院系或单位",
+          "type": "text",
+          "required": true,
+          "sql_type": "text"
+        },
+        {
+          "code": "title",
+          "name": "职称",
+          "type": "text",
+          "required": true,
+          "sql_type": "text"
+        },
+        {
+          "code": "bio",
+          "name": "研究方向介绍",
+          "type": "text",
+          "required": true,
+          "sql_type": "text"
+        },
+        {
+          "code": "account_id",
+          "name": "对应导师档案",
+          "type": "identifier",
+          "sql_type": "bigint",
+          "required": true,
+          "reference": "account.account_id"
+        }
+      ],
+      "unique_constraints": [
+        [
+          "account_id"
+        ],
+        [
+          "staff_no"
+        ]
+      ],
+      "check_constraints": [],
+      "foreign_keys": [
+        {
+          "name": "fk_r02",
+          "code": "R02",
+          "column": "account_id",
+          "parent": "account",
+          "parent_column": "account_id",
+          "label": "对应导师档案"
+        }
+      ]
+    },
+    {
+      "code": "course",
+      "name": "课程",
+      "description": "课程目录，同一课程可有不同学期的学习记录。",
+      "columns": [
+        {
+          "code": "course_id",
+          "name": "唯一标识",
+          "type": "identifier",
+          "required": true,
+          "primary": true,
+          "sql_type": "bigint",
+          "sql_default": "identity"
+        },
+        {
+          "code": "course_code",
+          "name": "课程代码",
+          "type": "text",
+          "required": true,
+          "sql_type": "varchar(32)"
+        },
+        {
+          "code": "course_name",
+          "name": "课程名称",
+          "type": "text",
+          "required": true,
+          "sql_type": "text"
+        },
+        {
+          "code": "credits",
+          "name": "学分",
+          "type": "decimal",
+          "required": true,
+          "sql_type": "numeric(4,1)"
+        }
+      ],
+      "unique_constraints": [
+        [
+          "course_code"
+        ]
+      ],
+      "check_constraints": [
+        "credits > 0"
+      ],
+      "foreign_keys": []
+    },
+    {
+      "code": "course_record",
+      "name": "课程记录",
+      "description": "学生在某学期的课程成绩事实。",
+      "columns": [
+        {
+          "code": "course_record_id",
+          "name": "唯一标识",
+          "type": "identifier",
+          "required": true,
+          "primary": true,
+          "sql_type": "bigint",
+          "sql_default": "identity"
+        },
+        {
+          "code": "term",
+          "name": "学期",
+          "type": "text",
+          "required": true,
+          "sql_type": "varchar(24)"
+        },
+        {
+          "code": "grade",
+          "name": "成绩",
+          "type": "decimal",
+          "required": true,
+          "sql_type": "numeric(5,2)"
+        },
+        {
+          "code": "recorded_at",
+          "name": "录入时间",
+          "type": "datetime",
+          "required": true,
+          "sql_type": "timestamptz",
+          "sql_default": "CURRENT_TIMESTAMP"
+        },
+        {
+          "code": "student_id",
+          "name": "拥有课程记录",
+          "type": "identifier",
+          "sql_type": "bigint",
+          "required": true,
+          "reference": "student.student_id"
+        },
+        {
+          "code": "course_id",
+          "name": "对应课程",
+          "type": "identifier",
+          "sql_type": "bigint",
+          "required": true,
+          "reference": "course.course_id"
+        }
+      ],
+      "unique_constraints": [
+        [
+          "student_id",
+          "course_id",
+          "term"
+        ]
+      ],
+      "check_constraints": [
+        "grade BETWEEN 0 AND 100"
+      ],
+      "foreign_keys": [
+        {
+          "name": "fk_r03",
+          "code": "R03",
+          "column": "student_id",
+          "parent": "student",
+          "parent_column": "student_id",
+          "label": "拥有课程记录"
+        },
+        {
+          "name": "fk_r04",
+          "code": "R04",
+          "column": "course_id",
+          "parent": "course",
+          "parent_column": "course_id",
+          "label": "对应课程"
+        }
+      ]
+    },
+    {
+      "code": "competition",
+      "name": "竞赛",
+      "description": "按赛季区分的竞赛目录，也是竞赛推荐的基础对象。",
+      "columns": [
+        {
+          "code": "competition_id",
+          "name": "唯一标识",
+          "type": "identifier",
+          "required": true,
+          "primary": true,
+          "sql_type": "bigint",
+          "sql_default": "identity"
+        },
+        {
+          "code": "competition_name",
+          "name": "竞赛名称",
+          "type": "text",
+          "required": true,
+          "sql_type": "text"
+        },
+        {
+          "code": "competition_level",
+          "name": "竞赛级别",
+          "type": "code",
+          "required": true,
+          "sql_type": "varchar(24)"
+        },
+        {
+          "code": "season",
+          "name": "赛季",
+          "type": "text",
+          "required": true,
+          "sql_type": "text"
+        },
+        {
+          "code": "organizer",
+          "name": "主办方",
+          "type": "text",
+          "required": true,
+          "sql_type": "text"
+        }
+      ],
+      "unique_constraints": [
+        [
+          "competition_name",
+          "season"
+        ]
+      ],
+      "check_constraints": [],
+      "foreign_keys": []
+    },
+    {
+      "code": "competition_record",
+      "name": "竞赛记录",
+      "description": "学生在竞赛中的角色与获奖记录。",
+      "columns": [
+        {
+          "code": "competition_record_id",
+          "name": "唯一标识",
+          "type": "identifier",
+          "required": true,
+          "primary": true,
+          "sql_type": "bigint",
+          "sql_default": "identity"
+        },
+        {
+          "code": "member_role",
+          "name": "参赛角色",
+          "type": "text",
+          "required": true,
+          "sql_type": "text"
+        },
+        {
+          "code": "award",
+          "name": "奖项或参与情况",
+          "type": "text",
+          "required": true,
+          "sql_type": "text"
+        },
+        {
+          "code": "participated_on",
+          "name": "参与日期",
+          "type": "date",
+          "required": true,
+          "sql_type": "date"
+        },
+        {
+          "code": "student_id",
+          "name": "拥有参赛记录",
+          "type": "identifier",
+          "sql_type": "bigint",
+          "required": true,
+          "reference": "student.student_id"
+        },
+        {
+          "code": "competition_id",
+          "name": "对应竞赛",
+          "type": "identifier",
+          "sql_type": "bigint",
+          "required": true,
+          "reference": "competition.competition_id"
+        }
+      ],
+      "unique_constraints": [
+        [
+          "student_id",
+          "competition_id"
+        ]
+      ],
+      "check_constraints": [],
+      "foreign_keys": [
+        {
+          "name": "fk_r05",
+          "code": "R05",
+          "column": "student_id",
+          "parent": "student",
+          "parent_column": "student_id",
+          "label": "拥有参赛记录"
+        },
+        {
+          "name": "fk_r06",
+          "code": "R06",
+          "column": "competition_id",
+          "parent": "competition",
+          "parent_column": "competition_id",
+          "label": "对应竞赛"
+        }
+      ]
+    },
+    {
+      "code": "research_project",
+      "name": "科研课题",
+      "description": "科研课题或既往科研项目；校外经历可暂不关联系统内导师。",
+      "columns": [
+        {
+          "code": "project_id",
+          "name": "唯一标识",
+          "type": "identifier",
+          "required": true,
+          "primary": true,
+          "sql_type": "bigint",
+          "sql_default": "identity"
+        },
+        {
+          "code": "project_title",
+          "name": "课题名称",
+          "type": "text",
+          "required": true,
+          "sql_type": "text"
+        },
+        {
+          "code": "research_direction",
+          "name": "研究方向",
+          "type": "text",
+          "required": true,
+          "sql_type": "text"
+        },
+        {
+          "code": "summary",
+          "name": "课题简介",
+          "type": "text",
+          "required": true,
+          "sql_type": "text"
+        },
+        {
+          "code": "status",
+          "name": "课题状态",
+          "type": "code",
+          "required": true,
+          "sql_type": "varchar(24)"
+        },
+        {
+          "code": "starts_on",
+          "name": "开始日期",
+          "type": "date",
+          "required": true,
+          "sql_type": "date"
+        },
+        {
+          "code": "ends_on",
+          "name": "结束日期",
+          "type": "date",
+          "required": false,
+          "sql_type": "date"
+        },
+        {
+          "code": "mentor_id",
+          "name": "指导课题",
+          "type": "identifier",
+          "sql_type": "bigint",
+          "required": false,
+          "reference": "mentor.mentor_id"
+        }
+      ],
+      "unique_constraints": [],
+      "check_constraints": [
+        "status IN ('planned','ongoing','completed')",
+        "ends_on IS NULL OR ends_on >= starts_on"
+      ],
+      "foreign_keys": [
+        {
+          "name": "fk_r07",
+          "code": "R07",
+          "column": "mentor_id",
+          "parent": "mentor",
+          "parent_column": "mentor_id",
+          "label": "指导课题"
+        }
+      ]
+    },
+    {
+      "code": "research_record",
+      "name": "科研参与记录",
+      "description": "学生参与课题的角色、贡献和时间范围。",
+      "columns": [
+        {
+          "code": "research_record_id",
+          "name": "唯一标识",
+          "type": "identifier",
+          "required": true,
+          "primary": true,
+          "sql_type": "bigint",
+          "sql_default": "identity"
+        },
+        {
+          "code": "member_role",
+          "name": "参与角色",
+          "type": "text",
+          "required": true,
+          "sql_type": "text"
+        },
+        {
+          "code": "contribution",
+          "name": "具体贡献",
+          "type": "text",
+          "required": true,
+          "sql_type": "text"
+        },
+        {
+          "code": "joined_on",
+          "name": "加入日期",
+          "type": "date",
+          "required": true,
+          "sql_type": "date"
+        },
+        {
+          "code": "left_on",
+          "name": "退出日期",
+          "type": "date",
+          "required": false,
+          "sql_type": "date"
+        },
+        {
+          "code": "student_id",
+          "name": "拥有科研记录",
+          "type": "identifier",
+          "sql_type": "bigint",
+          "required": true,
+          "reference": "student.student_id"
+        },
+        {
+          "code": "project_id",
+          "name": "对应课题",
+          "type": "identifier",
+          "sql_type": "bigint",
+          "required": true,
+          "reference": "research_project.project_id"
+        }
+      ],
+      "unique_constraints": [
+        [
+          "student_id",
+          "project_id"
+        ]
+      ],
+      "check_constraints": [
+        "left_on IS NULL OR left_on >= joined_on"
+      ],
+      "foreign_keys": [
+        {
+          "name": "fk_r08",
+          "code": "R08",
+          "column": "student_id",
+          "parent": "student",
+          "parent_column": "student_id",
+          "label": "拥有科研记录"
+        },
+        {
+          "name": "fk_r09",
+          "code": "R09",
+          "column": "project_id",
+          "parent": "research_project",
+          "parent_column": "project_id",
+          "label": "对应课题"
+        }
+      ]
+    },
+    {
+      "code": "tag_category",
+      "name": "标签分类",
+      "description": "课程、技能、竞赛、科研四类可维护标签目录。",
+      "columns": [
+        {
+          "code": "category_id",
+          "name": "唯一标识",
+          "type": "identifier",
+          "required": true,
+          "primary": true,
+          "sql_type": "bigint",
+          "sql_default": "identity"
+        },
+        {
+          "code": "category_code",
+          "name": "分类代码",
+          "type": "code",
+          "required": true,
+          "sql_type": "varchar(24)"
+        },
+        {
+          "code": "category_name",
+          "name": "分类名称",
+          "type": "text",
+          "required": true,
+          "sql_type": "text"
+        },
+        {
+          "code": "description",
+          "name": "分类说明",
+          "type": "text",
+          "required": true,
+          "sql_type": "text"
+        }
+      ],
+      "unique_constraints": [
+        [
+          "category_code"
+        ]
+      ],
+      "check_constraints": [
+        "category_code IN ('course','skill','competition','research')"
+      ],
+      "foreign_keys": []
+    },
+    {
+      "code": "tag",
+      "name": "标签",
+      "description": "可用于能力、兴趣和机会要求的共同词汇。",
+      "columns": [
+        {
+          "code": "tag_id",
+          "name": "唯一标识",
+          "type": "identifier",
+          "required": true,
+          "primary": true,
+          "sql_type": "bigint",
+          "sql_default": "identity"
+        },
+        {
+          "code": "tag_code",
+          "name": "标签代码",
+          "type": "code",
+          "required": true,
+          "sql_type": "varchar(64)"
+        },
+        {
+          "code": "tag_name",
+          "name": "标签名称",
+          "type": "text",
+          "required": true,
+          "sql_type": "varchar(80)"
+        },
+        {
+          "code": "description",
+          "name": "能力等级说明",
+          "type": "text",
+          "required": true,
+          "sql_type": "text"
+        },
+        {
+          "code": "category_id",
+          "name": "包含标签",
+          "type": "identifier",
+          "sql_type": "bigint",
+          "required": true,
+          "reference": "tag_category.category_id"
+        }
+      ],
+      "unique_constraints": [
+        [
+          "tag_code"
+        ],
+        [
+          "category_id",
+          "tag_name"
+        ]
+      ],
+      "check_constraints": [],
+      "foreign_keys": [
+        {
+          "name": "fk_r10",
+          "code": "R10",
+          "column": "category_id",
+          "parent": "tag_category",
+          "parent_column": "category_id",
+          "label": "包含标签"
+        }
+      ]
+    },
+    {
+      "code": "student_tag",
+      "name": "学生能力标签",
+      "description": "学生申报的能力等级与当前审核状态。",
+      "columns": [
+        {
+          "code": "student_tag_id",
+          "name": "唯一标识",
+          "type": "identifier",
+          "required": true,
+          "primary": true,
+          "sql_type": "bigint",
+          "sql_default": "identity"
+        },
+        {
+          "code": "level",
+          "name": "能力等级",
+          "type": "integer",
+          "required": true,
+          "sql_type": "smallint"
+        },
+        {
+          "code": "review_status",
+          "name": "审核状态",
+          "type": "code",
+          "required": true,
+          "sql_type": "varchar(24)",
+          "sql_default": "'pending'"
+        },
+        {
+          "code": "submitted_at",
+          "name": "提交时间",
+          "type": "datetime",
+          "required": true,
+          "sql_type": "timestamptz",
+          "sql_default": "CURRENT_TIMESTAMP"
+        },
+        {
+          "code": "student_id",
+          "name": "申报能力",
+          "type": "identifier",
+          "sql_type": "bigint",
+          "required": true,
+          "reference": "student.student_id"
+        },
+        {
+          "code": "tag_id",
+          "name": "定义能力标签",
+          "type": "identifier",
+          "sql_type": "bigint",
+          "required": true,
+          "reference": "tag.tag_id"
+        }
+      ],
+      "unique_constraints": [
+        [
+          "student_id",
+          "tag_id"
+        ]
+      ],
+      "check_constraints": [
+        "level BETWEEN 1 AND 5",
+        "review_status IN ('pending','approved','rejected')"
+      ],
+      "foreign_keys": [
+        {
+          "name": "fk_r11",
+          "code": "R11",
+          "column": "student_id",
+          "parent": "student",
+          "parent_column": "student_id",
+          "label": "申报能力"
+        },
+        {
+          "name": "fk_r12",
+          "code": "R12",
+          "column": "tag_id",
+          "parent": "tag",
+          "parent_column": "tag_id",
+          "label": "定义能力标签"
+        }
+      ]
+    },
+    {
+      "code": "tag_evidence",
+      "name": "标签证据",
+      "description": "能力标签的来源材料；具体经历来源至多选择一种，自述可无经历外键。",
+      "columns": [
+        {
+          "code": "evidence_id",
+          "name": "唯一标识",
+          "type": "identifier",
+          "required": true,
+          "primary": true,
+          "sql_type": "bigint",
+          "sql_default": "identity"
+        },
+        {
+          "code": "evidence_kind",
+          "name": "证据类型",
+          "type": "code",
+          "required": true,
+          "sql_type": "varchar(24)"
+        },
+        {
+          "code": "description",
+          "name": "证据说明",
+          "type": "text",
+          "required": true,
+          "sql_type": "text"
+        },
+        {
+          "code": "submitted_at",
+          "name": "提交时间",
+          "type": "datetime",
+          "required": true,
+          "sql_type": "timestamptz",
+          "sql_default": "CURRENT_TIMESTAMP"
+        },
+        {
+          "code": "student_tag_id",
+          "name": "提供证据",
+          "type": "identifier",
+          "sql_type": "bigint",
+          "required": true,
+          "reference": "student_tag.student_tag_id"
+        },
+        {
+          "code": "course_record_id",
+          "name": "课程来源",
+          "type": "identifier",
+          "sql_type": "bigint",
+          "required": false,
+          "reference": "course_record.course_record_id"
+        },
+        {
+          "code": "competition_record_id",
+          "name": "竞赛来源",
+          "type": "identifier",
+          "sql_type": "bigint",
+          "required": false,
+          "reference": "competition_record.competition_record_id"
+        },
+        {
+          "code": "research_record_id",
+          "name": "科研来源",
+          "type": "identifier",
+          "sql_type": "bigint",
+          "required": false,
+          "reference": "research_record.research_record_id"
+        }
+      ],
+      "unique_constraints": [],
+      "check_constraints": [
+        "(evidence_kind = 'self' AND num_nonnulls(course_record_id, competition_record_id, research_record_id) = 0) OR (evidence_kind = 'course' AND course_record_id IS NOT NULL AND num_nonnulls(course_record_id, competition_record_id, research_record_id) = 1) OR (evidence_kind = 'competition' AND competition_record_id IS NOT NULL AND num_nonnulls(course_record_id, competition_record_id, research_record_id) = 1) OR (evidence_kind = 'research' AND research_record_id IS NOT NULL AND num_nonnulls(course_record_id, competition_record_id, research_record_id) = 1)"
+      ],
+      "foreign_keys": [
+        {
+          "name": "fk_r13",
+          "code": "R13",
+          "column": "student_tag_id",
+          "parent": "student_tag",
+          "parent_column": "student_tag_id",
+          "label": "提供证据"
+        },
+        {
+          "name": "fk_r14",
+          "code": "R14",
+          "column": "course_record_id",
+          "parent": "course_record",
+          "parent_column": "course_record_id",
+          "label": "课程来源"
+        },
+        {
+          "name": "fk_r15",
+          "code": "R15",
+          "column": "competition_record_id",
+          "parent": "competition_record",
+          "parent_column": "competition_record_id",
+          "label": "竞赛来源"
+        },
+        {
+          "name": "fk_r16",
+          "code": "R16",
+          "column": "research_record_id",
+          "parent": "research_record",
+          "parent_column": "research_record_id",
+          "label": "科研来源"
+        }
+      ]
+    },
+    {
+      "code": "tag_review",
+      "name": "标签审核",
+      "description": "追加保存管理员对标签证据的审核结论。",
+      "columns": [
+        {
+          "code": "review_id",
+          "name": "唯一标识",
+          "type": "identifier",
+          "required": true,
+          "primary": true,
+          "sql_type": "bigint",
+          "sql_default": "identity"
+        },
+        {
+          "code": "decision",
+          "name": "审核结论",
+          "type": "code",
+          "required": true,
+          "sql_type": "varchar(24)"
+        },
+        {
+          "code": "comment",
+          "name": "审核意见",
+          "type": "text",
+          "required": true,
+          "sql_type": "text"
+        },
+        {
+          "code": "reviewed_at",
+          "name": "审核时间",
+          "type": "datetime",
+          "required": true,
+          "sql_type": "timestamptz",
+          "sql_default": "CURRENT_TIMESTAMP"
+        },
+        {
+          "code": "student_tag_id",
+          "name": "接受审核",
+          "type": "identifier",
+          "sql_type": "bigint",
+          "required": true,
+          "reference": "student_tag.student_tag_id"
+        },
+        {
+          "code": "reviewer_id",
+          "name": "执行审核",
+          "type": "identifier",
+          "sql_type": "bigint",
+          "required": true,
+          "reference": "account.account_id"
+        }
+      ],
+      "unique_constraints": [],
+      "check_constraints": [
+        "decision IN ('approved','rejected')"
+      ],
+      "foreign_keys": [
+        {
+          "name": "fk_r17",
+          "code": "R17",
+          "column": "student_tag_id",
+          "parent": "student_tag",
+          "parent_column": "student_tag_id",
+          "label": "接受审核"
+        },
+        {
+          "name": "fk_r18",
+          "code": "R18",
+          "column": "reviewer_id",
+          "parent": "account",
+          "parent_column": "account_id",
+          "label": "执行审核"
+        }
+      ]
+    },
+    {
+      "code": "student_interest",
+      "name": "学生兴趣",
+      "description": "独立于已验证能力的研究兴趣及优先级。",
+      "columns": [
+        {
+          "code": "interest_id",
+          "name": "唯一标识",
+          "type": "identifier",
+          "required": true,
+          "primary": true,
+          "sql_type": "bigint",
+          "sql_default": "identity"
+        },
+        {
+          "code": "priority",
+          "name": "兴趣优先级",
+          "type": "integer",
+          "required": true,
+          "sql_type": "smallint"
+        },
+        {
+          "code": "created_at",
+          "name": "设置时间",
+          "type": "datetime",
+          "required": true,
+          "sql_type": "timestamptz",
+          "sql_default": "CURRENT_TIMESTAMP"
+        },
+        {
+          "code": "student_id",
+          "name": "设置兴趣",
+          "type": "identifier",
+          "sql_type": "bigint",
+          "required": true,
+          "reference": "student.student_id"
+        },
+        {
+          "code": "tag_id",
+          "name": "定义兴趣标签",
+          "type": "identifier",
+          "sql_type": "bigint",
+          "required": true,
+          "reference": "tag.tag_id"
+        }
+      ],
+      "unique_constraints": [
+        [
+          "student_id",
+          "tag_id"
+        ]
+      ],
+      "check_constraints": [
+        "priority BETWEEN 1 AND 5"
+      ],
+      "foreign_keys": [
+        {
+          "name": "fk_r25",
+          "code": "R25",
+          "column": "student_id",
+          "parent": "student",
+          "parent_column": "student_id",
+          "label": "设置兴趣"
+        },
+        {
+          "name": "fk_r26",
+          "code": "R26",
+          "column": "tag_id",
+          "parent": "tag",
+          "parent_column": "tag_id",
+          "label": "定义兴趣标签"
+        }
+      ]
+    },
+    {
+      "code": "recommendation_target",
+      "name": "推荐对象",
+      "description": "导师、课题、竞赛的统一推荐目录；按类型关联唯一基础对象。",
+      "columns": [
+        {
+          "code": "target_id",
+          "name": "唯一标识",
+          "type": "identifier",
+          "required": true,
+          "primary": true,
+          "sql_type": "bigint",
+          "sql_default": "identity"
+        },
+        {
+          "code": "target_kind",
+          "name": "对象类型",
+          "type": "code",
+          "required": true,
+          "sql_type": "varchar(24)"
+        },
+        {
+          "code": "headline",
+          "name": "展示标题",
+          "type": "text",
+          "required": true,
+          "sql_type": "text"
+        },
+        {
+          "code": "summary",
+          "name": "推荐对象简介",
+          "type": "text",
+          "required": true,
+          "sql_type": "text"
+        },
+        {
+          "code": "status",
+          "name": "发布状态",
+          "type": "code",
+          "required": true,
+          "sql_type": "varchar(24)",
+          "sql_default": "'draft'"
+        },
+        {
+          "code": "deadline",
+          "name": "截止时间",
+          "type": "datetime",
+          "required": false,
+          "sql_type": "timestamptz"
+        },
+        {
+          "code": "created_at",
+          "name": "创建时间",
+          "type": "datetime",
+          "required": true,
+          "sql_type": "timestamptz",
+          "sql_default": "CURRENT_TIMESTAMP"
+        },
+        {
+          "code": "mentor_id",
+          "name": "导师推荐入口",
+          "type": "identifier",
+          "sql_type": "bigint",
+          "required": false,
+          "reference": "mentor.mentor_id"
+        },
+        {
+          "code": "project_id",
+          "name": "课题推荐入口",
+          "type": "identifier",
+          "sql_type": "bigint",
+          "required": false,
+          "reference": "research_project.project_id"
+        },
+        {
+          "code": "competition_id",
+          "name": "竞赛推荐入口",
+          "type": "identifier",
+          "sql_type": "bigint",
+          "required": false,
+          "reference": "competition.competition_id"
+        },
+        {
+          "code": "publisher_id",
+          "name": "发布对象",
+          "type": "identifier",
+          "sql_type": "bigint",
+          "required": true,
+          "reference": "account.account_id"
+        }
+      ],
+      "unique_constraints": [
+        [
+          "mentor_id"
+        ],
+        [
+          "project_id"
+        ],
+        [
+          "competition_id"
+        ]
+      ],
+      "check_constraints": [
+        "status IN ('draft','published','closed')",
+        "(target_kind = 'mentor' AND mentor_id IS NOT NULL AND num_nonnulls(mentor_id, project_id, competition_id) = 1) OR (target_kind = 'project' AND project_id IS NOT NULL AND num_nonnulls(mentor_id, project_id, competition_id) = 1) OR (target_kind = 'competition' AND competition_id IS NOT NULL AND num_nonnulls(mentor_id, project_id, competition_id) = 1)"
+      ],
+      "foreign_keys": [
+        {
+          "name": "fk_r19",
+          "code": "R19",
+          "column": "mentor_id",
+          "parent": "mentor",
+          "parent_column": "mentor_id",
+          "label": "导师推荐入口"
+        },
+        {
+          "name": "fk_r20",
+          "code": "R20",
+          "column": "project_id",
+          "parent": "research_project",
+          "parent_column": "project_id",
+          "label": "课题推荐入口"
+        },
+        {
+          "name": "fk_r21",
+          "code": "R21",
+          "column": "competition_id",
+          "parent": "competition",
+          "parent_column": "competition_id",
+          "label": "竞赛推荐入口"
+        },
+        {
+          "name": "fk_r22",
+          "code": "R22",
+          "column": "publisher_id",
+          "parent": "account",
+          "parent_column": "account_id",
+          "label": "发布对象"
+        }
+      ]
+    },
+    {
+      "code": "target_requirement",
+      "name": "对象标签要求",
+      "description": "推荐对象对标签的等级要求和重要性。",
+      "columns": [
+        {
+          "code": "requirement_id",
+          "name": "唯一标识",
+          "type": "identifier",
+          "required": true,
+          "primary": true,
+          "sql_type": "bigint",
+          "sql_default": "identity"
+        },
+        {
+          "code": "required_level",
+          "name": "要求等级",
+          "type": "integer",
+          "required": true,
+          "sql_type": "smallint"
+        },
+        {
+          "code": "importance",
+          "name": "重要性",
+          "type": "integer",
+          "required": true,
+          "sql_type": "smallint"
+        },
+        {
+          "code": "target_id",
+          "name": "配置要求",
+          "type": "identifier",
+          "sql_type": "bigint",
+          "required": true,
+          "reference": "recommendation_target.target_id"
+        },
+        {
+          "code": "tag_id",
+          "name": "定义要求标签",
+          "type": "identifier",
+          "sql_type": "bigint",
+          "required": true,
+          "reference": "tag.tag_id"
+        }
+      ],
+      "unique_constraints": [
+        [
+          "target_id",
+          "tag_id"
+        ]
+      ],
+      "check_constraints": [
+        "required_level BETWEEN 1 AND 5",
+        "importance BETWEEN 1 AND 5"
+      ],
+      "foreign_keys": [
+        {
+          "name": "fk_r23",
+          "code": "R23",
+          "column": "target_id",
+          "parent": "recommendation_target",
+          "parent_column": "target_id",
+          "label": "配置要求"
+        },
+        {
+          "name": "fk_r24",
+          "code": "R24",
+          "column": "tag_id",
+          "parent": "tag",
+          "parent_column": "tag_id",
+          "label": "定义要求标签"
+        }
+      ]
+    },
+    {
+      "code": "recommendation_policy",
+      "name": "推荐策略",
+      "description": "不可变的评分策略版本，初始为能力80%、兴趣20%。",
+      "columns": [
+        {
+          "code": "policy_id",
+          "name": "唯一标识",
+          "type": "identifier",
+          "required": true,
+          "primary": true,
+          "sql_type": "bigint",
+          "sql_default": "identity"
+        },
+        {
+          "code": "version_code",
+          "name": "版本号",
+          "type": "text",
+          "required": true,
+          "sql_type": "varchar(32)"
+        },
+        {
+          "code": "policy_name",
+          "name": "策略名称",
+          "type": "text",
+          "required": true,
+          "sql_type": "text"
+        },
+        {
+          "code": "ability_weight",
+          "name": "能力权重",
+          "type": "decimal",
+          "required": true,
+          "sql_type": "numeric(3,2)"
+        },
+        {
+          "code": "interest_weight",
+          "name": "兴趣权重",
+          "type": "decimal",
+          "required": true,
+          "sql_type": "numeric(3,2)"
+        },
+        {
+          "code": "is_active",
+          "name": "当前启用",
+          "type": "boolean",
+          "required": true,
+          "sql_type": "boolean",
+          "sql_default": "false"
+        },
+        {
+          "code": "created_at",
+          "name": "创建时间",
+          "type": "datetime",
+          "required": true,
+          "sql_type": "timestamptz",
+          "sql_default": "CURRENT_TIMESTAMP"
+        }
+      ],
+      "unique_constraints": [
+        [
+          "version_code"
+        ]
+      ],
+      "check_constraints": [
+        "ability_weight BETWEEN 0 AND 1 AND interest_weight BETWEEN 0 AND 1 AND ability_weight + interest_weight = 1"
+      ],
+      "foreign_keys": []
+    },
+    {
+      "code": "profile_snapshot",
+      "name": "画像快照",
+      "description": "推荐时使用的历史画像，包括审核能力、兴趣和证据摘要。",
+      "columns": [
+        {
+          "code": "snapshot_id",
+          "name": "唯一标识",
+          "type": "identifier",
+          "required": true,
+          "primary": true,
+          "sql_type": "bigint",
+          "sql_default": "identity"
+        },
+        {
+          "code": "version_no",
+          "name": "学生内版本号",
+          "type": "integer",
+          "required": true,
+          "sql_type": "integer"
+        },
+        {
+          "code": "snapshot_data",
+          "name": "历史画像内容",
+          "type": "document",
+          "required": true,
+          "sql_type": "jsonb"
+        },
+        {
+          "code": "created_at",
+          "name": "生成时间",
+          "type": "datetime",
+          "required": true,
+          "sql_type": "timestamptz",
+          "sql_default": "CURRENT_TIMESTAMP"
+        },
+        {
+          "code": "student_id",
+          "name": "保存画像",
+          "type": "identifier",
+          "sql_type": "bigint",
+          "required": true,
+          "reference": "student.student_id"
+        }
+      ],
+      "unique_constraints": [
+        [
+          "student_id",
+          "version_no"
+        ]
+      ],
+      "check_constraints": [
+        "version_no > 0"
+      ],
+      "foreign_keys": [
+        {
+          "name": "fk_r27",
+          "code": "R27",
+          "column": "student_id",
+          "parent": "student",
+          "parent_column": "student_id",
+          "label": "保存画像"
+        }
+      ]
+    },
+    {
+      "code": "recommendation_run",
+      "name": "推荐批次",
+      "description": "一次正式推荐计算，固定画像输入和策略版本。",
+      "columns": [
+        {
+          "code": "run_id",
+          "name": "唯一标识",
+          "type": "identifier",
+          "required": true,
+          "primary": true,
+          "sql_type": "bigint",
+          "sql_default": "identity"
+        },
+        {
+          "code": "generated_at",
+          "name": "生成时间",
+          "type": "datetime",
+          "required": true,
+          "sql_type": "timestamptz",
+          "sql_default": "CURRENT_TIMESTAMP"
+        },
+        {
+          "code": "snapshot_id",
+          "name": "作为计算输入",
+          "type": "identifier",
+          "sql_type": "bigint",
+          "required": true,
+          "reference": "profile_snapshot.snapshot_id"
+        },
+        {
+          "code": "policy_id",
+          "name": "使用策略版本",
+          "type": "identifier",
+          "sql_type": "bigint",
+          "required": true,
+          "reference": "recommendation_policy.policy_id"
+        }
+      ],
+      "unique_constraints": [],
+      "check_constraints": [],
+      "foreign_keys": [
+        {
+          "name": "fk_r28",
+          "code": "R28",
+          "column": "snapshot_id",
+          "parent": "profile_snapshot",
+          "parent_column": "snapshot_id",
+          "label": "作为计算输入"
+        },
+        {
+          "name": "fk_r29",
+          "code": "R29",
+          "column": "policy_id",
+          "parent": "recommendation_policy",
+          "parent_column": "policy_id",
+          "label": "使用策略版本"
+        }
+      ]
+    },
+    {
+      "code": "recommendation_item",
+      "name": "推荐结果",
+      "description": "一个批次对一个目标的分项得分与当时的要求、证据和差距。",
+      "columns": [
+        {
+          "code": "item_id",
+          "name": "唯一标识",
+          "type": "identifier",
+          "required": true,
+          "primary": true,
+          "sql_type": "bigint",
+          "sql_default": "identity"
+        },
+        {
+          "code": "ability_score",
+          "name": "能力得分",
+          "type": "decimal",
+          "required": true,
+          "sql_type": "numeric(5,2)"
+        },
+        {
+          "code": "interest_score",
+          "name": "兴趣得分",
+          "type": "decimal",
+          "required": true,
+          "sql_type": "numeric(5,2)"
+        },
+        {
+          "code": "total_score",
+          "name": "综合得分",
+          "type": "decimal",
+          "required": true,
+          "sql_type": "numeric(5,2)"
+        },
+        {
+          "code": "explanation_data",
+          "name": "评分解释及要求快照",
+          "type": "document",
+          "required": true,
+          "sql_type": "jsonb"
+        },
+        {
+          "code": "run_id",
+          "name": "产生结果",
+          "type": "identifier",
+          "sql_type": "bigint",
+          "required": true,
+          "reference": "recommendation_run.run_id"
+        },
+        {
+          "code": "target_id",
+          "name": "获得评分",
+          "type": "identifier",
+          "sql_type": "bigint",
+          "required": true,
+          "reference": "recommendation_target.target_id"
+        }
+      ],
+      "unique_constraints": [
+        [
+          "run_id",
+          "target_id"
+        ]
+      ],
+      "check_constraints": [
+        "ability_score BETWEEN 0 AND 100 AND interest_score BETWEEN 0 AND 100 AND total_score BETWEEN 0 AND 100"
+      ],
+      "foreign_keys": [
+        {
+          "name": "fk_r30",
+          "code": "R30",
+          "column": "run_id",
+          "parent": "recommendation_run",
+          "parent_column": "run_id",
+          "label": "产生结果"
+        },
+        {
+          "name": "fk_r31",
+          "code": "R31",
+          "column": "target_id",
+          "parent": "recommendation_target",
+          "parent_column": "target_id",
+          "label": "获得评分"
+        }
+      ]
+    },
+    {
+      "code": "recommendation_feedback",
+      "name": "推荐反馈",
+      "description": "记录每次点击和学生的推荐态度。",
+      "columns": [
+        {
+          "code": "feedback_id",
+          "name": "唯一标识",
+          "type": "identifier",
+          "required": true,
+          "primary": true,
+          "sql_type": "bigint",
+          "sql_default": "identity"
+        },
+        {
+          "code": "action",
+          "name": "反馈类型",
+          "type": "code",
+          "required": true,
+          "sql_type": "varchar(24)"
+        },
+        {
+          "code": "reason",
+          "name": "反馈理由",
+          "type": "text",
+          "required": false,
+          "sql_type": "text"
+        },
+        {
+          "code": "occurred_at",
+          "name": "发生时间",
+          "type": "datetime",
+          "required": true,
+          "sql_type": "timestamptz",
+          "sql_default": "CURRENT_TIMESTAMP"
+        },
+        {
+          "code": "item_id",
+          "name": "记录反馈",
+          "type": "identifier",
+          "sql_type": "bigint",
+          "required": true,
+          "reference": "recommendation_item.item_id"
+        }
+      ],
+      "unique_constraints": [],
+      "check_constraints": [
+        "action IN ('click','interested','not_interested')"
+      ],
+      "foreign_keys": [
+        {
+          "name": "fk_r32",
+          "code": "R32",
+          "column": "item_id",
+          "parent": "recommendation_item",
+          "parent_column": "item_id",
+          "label": "记录反馈"
+        }
+      ]
+    },
+    {
+      "code": "privacy_grant",
+      "name": "隐私授权",
+      "description": "学生向指定导师开放指定资料范围，可到期或撤销。",
+      "columns": [
+        {
+          "code": "grant_id",
+          "name": "唯一标识",
+          "type": "identifier",
+          "required": true,
+          "primary": true,
+          "sql_type": "bigint",
+          "sql_default": "identity"
+        },
+        {
+          "code": "scope",
+          "name": "资料范围",
+          "type": "code",
+          "required": true,
+          "sql_type": "varchar(24)"
+        },
+        {
+          "code": "granted_at",
+          "name": "授权时间",
+          "type": "datetime",
+          "required": true,
+          "sql_type": "timestamptz",
+          "sql_default": "CURRENT_TIMESTAMP"
+        },
+        {
+          "code": "expires_at",
+          "name": "到期时间",
+          "type": "datetime",
+          "required": false,
+          "sql_type": "timestamptz"
+        },
+        {
+          "code": "revoked_at",
+          "name": "撤销时间",
+          "type": "datetime",
+          "required": false,
+          "sql_type": "timestamptz"
+        },
+        {
+          "code": "student_id",
+          "name": "主动授权",
+          "type": "identifier",
+          "sql_type": "bigint",
+          "required": true,
+          "reference": "student.student_id"
+        },
+        {
+          "code": "mentor_id",
+          "name": "接收授权",
+          "type": "identifier",
+          "sql_type": "bigint",
+          "required": true,
+          "reference": "mentor.mentor_id"
+        }
+      ],
+      "unique_constraints": [
+        [
+          "student_id",
+          "mentor_id",
+          "scope"
+        ]
+      ],
+      "check_constraints": [
+        "scope IN ('profile','course','competition','research')",
+        "expires_at IS NULL OR expires_at > granted_at",
+        "revoked_at IS NULL OR revoked_at >= granted_at"
+      ],
+      "foreign_keys": [
+        {
+          "name": "fk_r33",
+          "code": "R33",
+          "column": "student_id",
+          "parent": "student",
+          "parent_column": "student_id",
+          "label": "主动授权"
+        },
+        {
+          "name": "fk_r34",
+          "code": "R34",
+          "column": "mentor_id",
+          "parent": "mentor",
+          "parent_column": "mentor_id",
+          "label": "接收授权"
+        }
+      ]
+    }
+  ]
+}

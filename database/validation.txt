@@ -1,0 +1,62 @@
+BEGIN
+SET
+SET
+psql:database/05-verify.sql:76: NOTICE:  PASS 1: pending/rejected tags excluded; baseline score independently checked.
+psql:database/05-verify.sql:76: NOTICE:  PASS 2: review -> portrait -> new recommendation works; score 78.86 -> 84.57; historical snapshot preserved.
+psql:database/05-verify.sql:76: NOTICE:  PASS 3: mentor-specific grant and immediate revocation work.
+psql:database/05-verify.sql:76: NOTICE:  PASS 4: ability range and mutually exclusive target sources enforced.
+DO
+psql:database/05-verify.sql:76: NOTICE:  PASS 5: foreign key rejects an unknown tag.
+ROLLBACK
+          verified_at          |     database     |                                 version                                 
+-------------------------------+------------------+-------------------------------------------------------------------------
+ 2026-12-04 11:53:15.742188+08 | research_compass | PostgreSQL 18.6 on x86_64-windows, compiled by msvc-19.44.35228, 64-bit
+(1 row)
+
+ table_type | count 
+------------+-------
+ VIEW       |     3
+ BASE TABLE |    23
+(2 rows)
+
+ contype | count 
+---------+-------
+ c       |    24
+ f       |    34
+ p       |    23
+ u       |    23
+(4 rows)
+
+            indexname            |                                                         indexdef                                                          
+---------------------------------+---------------------------------------------------------------------------------------------------------------------------
+ idx_target_status_kind_deadline | CREATE INDEX idx_target_status_kind_deadline ON compass.recommendation_target USING btree (status, target_kind, deadline)
+(1 row)
+
+           result            
+-----------------------------
+ CORE_DATABASE_CHECKS_PASSED
+(1 row)
+
+
+MODEL_CONSISTENCY_PASSED: 23 tables, 140 columns; source, native PDM and live PostgreSQL agree; nullability matches.
+Local documentation links: all resolve.
+                                                                           QUERY PLAN                                                                            
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------
+ Limit  (cost=0.15..8.17 rows=1 width=48) (actual time=0.010..0.011 rows=3.00 loops=1)
+   Buffers: shared hit=2
+   ->  Index Scan using idx_target_status_kind_deadline on recommendation_target  (cost=0.15..8.17 rows=1 width=48) (actual time=0.009..0.010 rows=3.00 loops=1)
+         Index Cond: (((status)::text = 'published'::text) AND ((target_kind)::text = 'project'::text))
+         Filter: ((deadline IS NULL) OR (deadline > CURRENT_TIMESTAMP))
+         Index Searches: 1
+         Buffers: shared hit=2
+ Planning:
+   Buffers: shared hit=176
+ Planning Time: 0.605 ms
+ Execution Time: 0.024 ms
+(11 rows)
+
+ primary_indexes | total_indexes 
+-----------------+---------------
+              23 |            48
+(1 row)
+

@@ -4,7 +4,7 @@
 
 关系两端标明基数，编号对应 `docs/03-model-dictionary.md` 的关系表。各实体仅展示主要属性；完整属性在字典和模型 JSON 中。颜色对应业务分域，不代表不同的数据库或服务。
 
-`01-cdm-full.mmd` 为可编辑的 Mermaid E-R 源码，使用其 [官方 E-R 语法](https://mermaid.js.org/syntax/entityRelationshipDiagram.html)。`.dot` 文件为 Graphviz 可编辑源文件。PowerDesigner 原生模型在下一阶段落实。
+`01-cdm-full.mmd` 为可编辑的 Mermaid E-R 源码，使用其 [官方 E-R 语法](https://mermaid.js.org/syntax/entityRelationshipDiagram.html)。`.dot` 文件为 Graphviz 可编辑源文件。PowerDesigner 原生 CDM、LDM、PDM 已保存到 `models`，检查结果见项目运行说明。
 
 ## 重新生成
 

@@ -1,0 +1,168 @@
+[
+  {
+    "model": "cdm",
+    "file": "D:\\SQL\\research-compass\\models\\research-compass.cdm",
+    "messages": []
+  },
+  {
+    "model": "ldm",
+    "file": "D:\\SQL\\research-compass\\models\\research-compass.ldm",
+    "messages": []
+  },
+  {
+    "model": "pdm",
+    "file": "D:\\SQL\\research-compass\\models\\research-compass.pdm",
+    "messages": [
+      {
+        "severity": 1,
+        "check": "Existence of index",
+        "object": "Table '学生'",
+        "message": ""
+      },
+      {
+        "severity": 1,
+        "check": "Existence of index",
+        "object": "Table '学生兴趣'",
+        "message": ""
+      },
+      {
+        "severity": 1,
+        "check": "Existence of index",
+        "object": "Table '学生能力标签'",
+        "message": ""
+      },
+      {
+        "severity": 1,
+        "check": "Existence of index",
+        "object": "Table '对象标签要求'",
+        "message": ""
+      },
+      {
+        "severity": 1,
+        "check": "Existence of index",
+        "object": "Table '导师'",
+        "message": ""
+      },
+      {
+        "severity": 1,
+        "check": "Existence of index",
+        "object": "Table '推荐反馈'",
+        "message": ""
+      },
+      {
+        "severity": 1,
+        "check": "Existence of index",
+        "object": "Table '推荐批次'",
+        "message": ""
+      },
+      {
+        "severity": 1,
+        "check": "Existence of index",
+        "object": "Table '推荐策略'",
+        "message": ""
+      },
+      {
+        "severity": 1,
+        "check": "Existence of index",
+        "object": "Table '推荐结果'",
+        "message": ""
+      },
+      {
+        "severity": 1,
+        "check": "Existence of index",
+        "object": "Table '标签'",
+        "message": ""
+      },
+      {
+        "severity": 1,
+        "check": "Existence of index",
+        "object": "Table '标签分类'",
+        "message": ""
+      },
+      {
+        "severity": 1,
+        "check": "Existence of index",
+        "object": "Table '标签审核'",
+        "message": ""
+      },
+      {
+        "severity": 1,
+        "check": "Existence of index",
+        "object": "Table '标签证据'",
+        "message": ""
+      },
+      {
+        "severity": 1,
+        "check": "Existence of index",
+        "object": "Table '画像快照'",
+        "message": ""
+      },
+      {
+        "severity": 1,
+        "check": "Existence of index",
+        "object": "Table '科研参与记录'",
+        "message": ""
+      },
+      {
+        "severity": 1,
+        "check": "Existence of index",
+        "object": "Table '科研课题'",
+        "message": ""
+      },
+      {
+        "severity": 1,
+        "check": "Existence of index",
+        "object": "Table '竞赛'",
+        "message": ""
+      },
+      {
+        "severity": 1,
+        "check": "Existence of index",
+        "object": "Table '竞赛记录'",
+        "message": ""
+      },
+      {
+        "severity": 1,
+        "check": "Existence of index",
+        "object": "Table '课程'",
+        "message": ""
+      },
+      {
+        "severity": 1,
+        "check": "Existence of index",
+        "object": "Table '课程记录'",
+        "message": ""
+      },
+      {
+        "severity": 1,
+        "check": "Existence of index",
+        "object": "Table '账户'",
+        "message": ""
+      },
+      {
+        "severity": 1,
+        "check": "Existence of index",
+        "object": "Table '隐私授权'",
+        "message": ""
+      },
+      {
+        "severity": 1,
+        "check": "Column mandatory",
+        "object": "Column '推荐对象.唯一标识2'",
+        "message": ""
+      },
+      {
+        "severity": 1,
+        "check": "Column mandatory",
+        "object": "Column '推荐对象.唯一标识3'",
+        "message": ""
+      },
+      {
+        "severity": 1,
+        "check": "Column mandatory",
+        "object": "Column '推荐对象.唯一标识4'",
+        "message": ""
+      }
+    ]
+  }
+]
