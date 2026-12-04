@@ -1,0 +1,35 @@
+digraph ER {
+graph [rankdir=TB, bgcolor="#f8fafc", pad="0.45", nodesep="0.38", ranksep="0.85",
+  splines=polyline, outputorder=edgesfirst, fontname="Microsoft YaHei", fontsize=20,
+  labelloc=t, label="学生画像与科研推荐系统 核心业务 E-R\n12 个实体  /  15 条关系\n核心业务摘图：辅助实体省略；完整模型为 23 实体、34 关系"];
+node [shape=plain, fontname="Microsoft YaHei"];
+edge [fontname="Microsoft YaHei", fontsize=10, color="#94a3b8", fontcolor="#475569",
+  arrowhead=none, arrowsize=0.6, labeldistance=2.0, labelfontsize=10];
+student [label=<<TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="7" WIDTH="190" COLOR="#cbd5e1"><TR><TD WIDTH="190" BGCOLOR="#2563eb"><FONT COLOR="white" POINT-SIZE="14"><B>学生</B></FONT><BR/><FONT COLOR="white" POINT-SIZE="10">student</FONT></TD></TR></TABLE>>];
+course_record [label=<<TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="7" WIDTH="190" COLOR="#cbd5e1"><TR><TD WIDTH="190" BGCOLOR="#0f766e"><FONT COLOR="white" POINT-SIZE="14"><B>课程记录</B></FONT><BR/><FONT COLOR="white" POINT-SIZE="10">course_record</FONT></TD></TR></TABLE>>];
+competition_record [label=<<TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="7" WIDTH="190" COLOR="#cbd5e1"><TR><TD WIDTH="190" BGCOLOR="#0f766e"><FONT COLOR="white" POINT-SIZE="14"><B>竞赛记录</B></FONT><BR/><FONT COLOR="white" POINT-SIZE="10">competition_record</FONT></TD></TR></TABLE>>];
+research_record [label=<<TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="7" WIDTH="190" COLOR="#cbd5e1"><TR><TD WIDTH="190" BGCOLOR="#0f766e"><FONT COLOR="white" POINT-SIZE="14"><B>科研参与记录</B></FONT><BR/><FONT COLOR="white" POINT-SIZE="10">research_record</FONT></TD></TR></TABLE>>];
+tag [label=<<TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="7" WIDTH="190" COLOR="#cbd5e1"><TR><TD WIDTH="190" BGCOLOR="#7c3aed"><FONT COLOR="white" POINT-SIZE="14"><B>标签</B></FONT><BR/><FONT COLOR="white" POINT-SIZE="10">tag</FONT></TD></TR></TABLE>>];
+student_tag [label=<<TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="7" WIDTH="190" COLOR="#cbd5e1"><TR><TD WIDTH="190" BGCOLOR="#7c3aed"><FONT COLOR="white" POINT-SIZE="14"><B>学生能力标签</B></FONT><BR/><FONT COLOR="white" POINT-SIZE="10">student_tag</FONT></TD></TR></TABLE>>];
+tag_evidence [label=<<TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="7" WIDTH="190" COLOR="#cbd5e1"><TR><TD WIDTH="190" BGCOLOR="#7c3aed"><FONT COLOR="white" POINT-SIZE="14"><B>标签证据</B></FONT><BR/><FONT COLOR="white" POINT-SIZE="10">tag_evidence</FONT></TD></TR></TABLE>>];
+recommendation_target [label=<<TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="7" WIDTH="190" COLOR="#cbd5e1"><TR><TD WIDTH="190" BGCOLOR="#b45309"><FONT COLOR="white" POINT-SIZE="14"><B>推荐对象</B></FONT><BR/><FONT COLOR="white" POINT-SIZE="10">recommendation_target</FONT></TD></TR></TABLE>>];
+target_requirement [label=<<TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="7" WIDTH="190" COLOR="#cbd5e1"><TR><TD WIDTH="190" BGCOLOR="#b45309"><FONT COLOR="white" POINT-SIZE="14"><B>对象标签要求</B></FONT><BR/><FONT COLOR="white" POINT-SIZE="10">target_requirement</FONT></TD></TR></TABLE>>];
+profile_snapshot [label=<<TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="7" WIDTH="190" COLOR="#cbd5e1"><TR><TD WIDTH="190" BGCOLOR="#be185d"><FONT COLOR="white" POINT-SIZE="14"><B>画像快照</B></FONT><BR/><FONT COLOR="white" POINT-SIZE="10">profile_snapshot</FONT></TD></TR></TABLE>>];
+recommendation_run [label=<<TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="7" WIDTH="190" COLOR="#cbd5e1"><TR><TD WIDTH="190" BGCOLOR="#be185d"><FONT COLOR="white" POINT-SIZE="14"><B>推荐批次</B></FONT><BR/><FONT COLOR="white" POINT-SIZE="10">recommendation_run</FONT></TD></TR></TABLE>>];
+recommendation_item [label=<<TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="7" WIDTH="190" COLOR="#cbd5e1"><TR><TD WIDTH="190" BGCOLOR="#be185d"><FONT COLOR="white" POINT-SIZE="14"><B>推荐结果</B></FONT><BR/><FONT COLOR="white" POINT-SIZE="10">recommendation_item</FONT></TD></TR></TABLE>>];
+student -> course_record [label="R03", taillabel="1", headlabel="0..N"];
+student -> competition_record [label="R05", taillabel="1", headlabel="0..N"];
+student -> research_record [label="R08", taillabel="1", headlabel="0..N"];
+student -> student_tag [label="R11", taillabel="1", headlabel="0..N"];
+tag -> student_tag [label="R12", taillabel="1", headlabel="0..N"];
+student_tag -> tag_evidence [label="R13", taillabel="1", headlabel="0..N"];
+course_record -> tag_evidence [label="R14", taillabel="0..1", headlabel="0..N"];
+competition_record -> tag_evidence [label="R15", taillabel="0..1", headlabel="0..N"];
+research_record -> tag_evidence [label="R16", taillabel="0..1", headlabel="0..N"];
+recommendation_target -> target_requirement [label="R23", taillabel="1", headlabel="0..N"];
+tag -> target_requirement [label="R24", taillabel="1", headlabel="0..N"];
+student -> profile_snapshot [label="R27", taillabel="1", headlabel="0..N"];
+profile_snapshot -> recommendation_run [label="R28", taillabel="1", headlabel="0..N"];
+recommendation_run -> recommendation_item [label="R30", taillabel="1", headlabel="0..N"];
+recommendation_target -> recommendation_item [label="R31", taillabel="1", headlabel="0..N"];
+}

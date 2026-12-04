@@ -1,0 +1,188 @@
+erDiagram
+    direction TB
+    account ||..o| student : "R01 对应学生档案"
+    account ||..o| mentor : "R02 对应导师档案"
+    student ||..o{ course_record : "R03 拥有课程记录"
+    course ||..o{ course_record : "R04 对应课程"
+    student ||..o{ competition_record : "R05 拥有参赛记录"
+    competition ||..o{ competition_record : "R06 对应竞赛"
+    mentor |o..o{ research_project : "R07 指导课题"
+    student ||..o{ research_record : "R08 拥有科研记录"
+    research_project ||..o{ research_record : "R09 对应课题"
+    tag_category ||..o{ tag : "R10 包含标签"
+    student ||..o{ student_tag : "R11 申报能力"
+    tag ||..o{ student_tag : "R12 定义能力标签"
+    student_tag ||..o{ tag_evidence : "R13 提供证据"
+    course_record |o..o{ tag_evidence : "R14 课程来源"
+    competition_record |o..o{ tag_evidence : "R15 竞赛来源"
+    research_record |o..o{ tag_evidence : "R16 科研来源"
+    student_tag ||..o{ tag_review : "R17 接受审核"
+    account ||..o{ tag_review : "R18 执行审核"
+    mentor |o..o| recommendation_target : "R19 导师推荐入口"
+    research_project |o..o| recommendation_target : "R20 课题推荐入口"
+    competition |o..o| recommendation_target : "R21 竞赛推荐入口"
+    account ||..o{ recommendation_target : "R22 发布对象"
+    recommendation_target ||..o{ target_requirement : "R23 配置要求"
+    tag ||..o{ target_requirement : "R24 定义要求标签"
+    student ||..o{ student_interest : "R25 设置兴趣"
+    tag ||..o{ student_interest : "R26 定义兴趣标签"
+    student ||..o{ profile_snapshot : "R27 保存画像"
+    profile_snapshot ||..o{ recommendation_run : "R28 作为计算输入"
+    recommendation_policy ||..o{ recommendation_run : "R29 使用策略版本"
+    recommendation_run ||..o{ recommendation_item : "R30 产生结果"
+    recommendation_target ||..o{ recommendation_item : "R31 获得评分"
+    recommendation_item ||..o{ recommendation_feedback : "R32 记录反馈"
+    student ||..o{ privacy_grant : "R33 主动授权"
+    mentor ||..o{ privacy_grant : "R34 接收授权"
+    account["账户"] {
+        identifier account_id PK "唯一标识"
+        text login_name "登录名"
+        text password_hash "密码散列"
+        text display_name "显示姓名"
+        code role "用户角色"
+        code status "账户状态"
+        datetime created_at "创建时间"
+    }
+    student["学生"] {
+        identifier student_id PK "唯一标识"
+        text student_no "学号"
+        text major "专业"
+        integer cohort "入学年级"
+        text bio "自我介绍"
+    }
+    mentor["导师"] {
+        identifier mentor_id PK "唯一标识"
+        text staff_no "教师编号"
+        text department "院系或单位"
+        text title "职称"
+        text bio "研究方向介绍"
+    }
+    course["课程"] {
+        identifier course_id PK "唯一标识"
+        text course_code "课程代码"
+        text course_name "课程名称"
+        decimal credits "学分"
+    }
+    course_record["课程记录"] {
+        identifier course_record_id PK "唯一标识"
+        text term "学期"
+        decimal grade "成绩"
+        datetime recorded_at "录入时间"
+    }
+    competition["竞赛"] {
+        identifier competition_id PK "唯一标识"
+        text competition_name "竞赛名称"
+        code competition_level "竞赛级别"
+        text season "赛季"
+        text organizer "主办方"
+    }
+    competition_record["竞赛记录"] {
+        identifier competition_record_id PK "唯一标识"
+        text member_role "参赛角色"
+        text award "奖项或参与情况"
+        date participated_on "参与日期"
+    }
+    research_project["科研课题"] {
+        identifier project_id PK "唯一标识"
+        text project_title "课题名称"
+        text research_direction "研究方向"
+        text summary "课题简介"
+        code status "课题状态"
+        date starts_on "开始日期"
+        date ends_on "结束日期"
+    }
+    research_record["科研参与记录"] {
+        identifier research_record_id PK "唯一标识"
+        text member_role "参与角色"
+        text contribution "具体贡献"
+        date joined_on "加入日期"
+        date left_on "退出日期"
+    }
+    tag_category["标签分类"] {
+        identifier category_id PK "唯一标识"
+        code category_code "分类代码"
+        text category_name "分类名称"
+        text description "分类说明"
+    }
+    tag["标签"] {
+        identifier tag_id PK "唯一标识"
+        code tag_code "标签代码"
+        text tag_name "标签名称"
+        text description "能力等级说明"
+    }
+    student_tag["学生能力标签"] {
+        identifier student_tag_id PK "唯一标识"
+        integer level "能力等级"
+        code review_status "审核状态"
+        datetime submitted_at "提交时间"
+    }
+    tag_evidence["标签证据"] {
+        identifier evidence_id PK "唯一标识"
+        code evidence_kind "证据类型"
+        text description "证据说明"
+        datetime submitted_at "提交时间"
+    }
+    tag_review["标签审核"] {
+        identifier review_id PK "唯一标识"
+        code decision "审核结论"
+        text comment "审核意见"
+        datetime reviewed_at "审核时间"
+    }
+    student_interest["学生兴趣"] {
+        identifier interest_id PK "唯一标识"
+        integer priority "兴趣优先级"
+        datetime created_at "设置时间"
+    }
+    recommendation_target["推荐对象"] {
+        identifier target_id PK "唯一标识"
+        code target_kind "对象类型"
+        text headline "展示标题"
+        text summary "推荐对象简介"
+        code status "发布状态"
+        datetime deadline "截止时间"
+        datetime created_at "创建时间"
+    }
+    target_requirement["对象标签要求"] {
+        identifier requirement_id PK "唯一标识"
+        integer required_level "要求等级"
+        integer importance "重要性"
+    }
+    recommendation_policy["推荐策略"] {
+        identifier policy_id PK "唯一标识"
+        text version_code "版本号"
+        text policy_name "策略名称"
+        decimal ability_weight "能力权重"
+        decimal interest_weight "兴趣权重"
+        boolean is_active "当前启用"
+        datetime created_at "创建时间"
+    }
+    profile_snapshot["画像快照"] {
+        identifier snapshot_id PK "唯一标识"
+        integer version_no "学生内版本号"
+        document snapshot_data "历史画像内容"
+        datetime created_at "生成时间"
+    }
+    recommendation_run["推荐批次"] {
+        identifier run_id PK "唯一标识"
+        datetime generated_at "生成时间"
+    }
+    recommendation_item["推荐结果"] {
+        identifier item_id PK "唯一标识"
+        decimal ability_score "能力得分"
+        decimal interest_score "兴趣得分"
+        decimal total_score "综合得分"
+        document explanation_data "评分解释及要求快照"
+    }
+    recommendation_feedback["推荐反馈"] {
+        identifier feedback_id PK "唯一标识"
+        code action "反馈类型"
+        text reason "反馈理由"
+        datetime occurred_at "发生时间"
+    }
+    privacy_grant["隐私授权"] {
+        identifier grant_id PK "唯一标识"
+        code scope "资料范围"
+        datetime granted_at "授权时间"
+        datetime expires_at "到期时间"
+        datetime revoked_at "撤销时间"
+    }

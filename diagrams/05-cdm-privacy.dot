@@ -1,0 +1,16 @@
+digraph ER {
+graph [rankdir=TB, bgcolor="#f8fafc", pad="0.45", nodesep="0.38", ranksep="0.85",
+  splines=polyline, outputorder=edgesfirst, fontname="Microsoft YaHei", fontsize=20,
+  labelloc=t, label="E-R 分图：学生向导师授权资料范围\n4 个实体  /  4 条关系\n概念模型：主要属性；关系编号与完整定义见模型字典"];
+node [shape=plain, fontname="Microsoft YaHei"];
+edge [fontname="Microsoft YaHei", fontsize=10, color="#94a3b8", fontcolor="#475569",
+  arrowhead=none, arrowsize=0.6, labeldistance=2.0, labelfontsize=10];
+account [label=<<TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="7" WIDTH="250" COLOR="#cbd5e1"><TR><TD WIDTH="250" BGCOLOR="#2563eb"><FONT COLOR="white" POINT-SIZE="14"><B>账户</B></FONT><BR/><FONT COLOR="white" POINT-SIZE="10">account</FONT></TD></TR><TR><TD WIDTH="250" ALIGN="LEFT" BGCOLOR="white"><FONT POINT-SIZE="10">标识 account_id<BR ALIGN="LEFT"/>登录名  login_name<BR ALIGN="LEFT"/>显示姓名  display_name</FONT></TD></TR></TABLE>>];
+student [label=<<TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="7" WIDTH="250" COLOR="#cbd5e1"><TR><TD WIDTH="250" BGCOLOR="#2563eb"><FONT COLOR="white" POINT-SIZE="14"><B>学生</B></FONT><BR/><FONT COLOR="white" POINT-SIZE="10">student</FONT></TD></TR><TR><TD WIDTH="250" ALIGN="LEFT" BGCOLOR="white"><FONT POINT-SIZE="10">标识 student_id<BR ALIGN="LEFT"/>学号  student_no<BR ALIGN="LEFT"/>专业  major</FONT></TD></TR></TABLE>>];
+mentor [label=<<TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="7" WIDTH="250" COLOR="#cbd5e1"><TR><TD WIDTH="250" BGCOLOR="#2563eb"><FONT COLOR="white" POINT-SIZE="14"><B>导师</B></FONT><BR/><FONT COLOR="white" POINT-SIZE="10">mentor</FONT></TD></TR><TR><TD WIDTH="250" ALIGN="LEFT" BGCOLOR="white"><FONT POINT-SIZE="10">标识 mentor_id<BR ALIGN="LEFT"/>教师编号  staff_no<BR ALIGN="LEFT"/>院系或单位  department</FONT></TD></TR></TABLE>>];
+privacy_grant [label=<<TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="7" WIDTH="250" COLOR="#cbd5e1"><TR><TD WIDTH="250" BGCOLOR="#475569"><FONT COLOR="white" POINT-SIZE="14"><B>隐私授权</B></FONT><BR/><FONT COLOR="white" POINT-SIZE="10">privacy_grant</FONT></TD></TR><TR><TD WIDTH="250" ALIGN="LEFT" BGCOLOR="white"><FONT POINT-SIZE="10">标识 grant_id<BR ALIGN="LEFT"/>资料范围  scope<BR ALIGN="LEFT"/>授权时间  granted_at</FONT></TD></TR></TABLE>>];
+account -> student [label="R01", taillabel="1", headlabel="0..1"];
+account -> mentor [label="R02", taillabel="1", headlabel="0..1"];
+student -> privacy_grant [label="R33", taillabel="1", headlabel="0..N"];
+mentor -> privacy_grant [label="R34", taillabel="1", headlabel="0..N"];
+}

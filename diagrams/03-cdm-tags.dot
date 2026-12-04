@@ -1,0 +1,34 @@
+digraph ER {
+graph [rankdir=TB, bgcolor="#f8fafc", pad="0.45", nodesep="0.38", ranksep="0.85",
+  splines=polyline, outputorder=edgesfirst, fontname="Microsoft YaHei", fontsize=20,
+  labelloc=t, label="E-R 分图：标签、证据与审核\n11 个实体  /  15 条关系\n概念模型：主要属性；关系编号与完整定义见模型字典"];
+node [shape=plain, fontname="Microsoft YaHei"];
+edge [fontname="Microsoft YaHei", fontsize=10, color="#94a3b8", fontcolor="#475569",
+  arrowhead=none, arrowsize=0.6, labeldistance=2.0, labelfontsize=10];
+account [label=<<TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="7" WIDTH="250" COLOR="#cbd5e1"><TR><TD WIDTH="250" BGCOLOR="#2563eb"><FONT COLOR="white" POINT-SIZE="14"><B>账户</B></FONT><BR/><FONT COLOR="white" POINT-SIZE="10">account</FONT></TD></TR><TR><TD WIDTH="250" ALIGN="LEFT" BGCOLOR="white"><FONT POINT-SIZE="10">标识 account_id<BR ALIGN="LEFT"/>登录名  login_name<BR ALIGN="LEFT"/>显示姓名  display_name</FONT></TD></TR></TABLE>>];
+student [label=<<TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="7" WIDTH="250" COLOR="#cbd5e1"><TR><TD WIDTH="250" BGCOLOR="#2563eb"><FONT COLOR="white" POINT-SIZE="14"><B>学生</B></FONT><BR/><FONT COLOR="white" POINT-SIZE="10">student</FONT></TD></TR><TR><TD WIDTH="250" ALIGN="LEFT" BGCOLOR="white"><FONT POINT-SIZE="10">标识 student_id<BR ALIGN="LEFT"/>学号  student_no<BR ALIGN="LEFT"/>专业  major</FONT></TD></TR></TABLE>>];
+course_record [label=<<TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="7" WIDTH="250" COLOR="#cbd5e1"><TR><TD WIDTH="250" BGCOLOR="#0f766e"><FONT COLOR="white" POINT-SIZE="14"><B>课程记录</B></FONT><BR/><FONT COLOR="white" POINT-SIZE="10">course_record</FONT></TD></TR><TR><TD WIDTH="250" ALIGN="LEFT" BGCOLOR="white"><FONT POINT-SIZE="10">标识 course_record_id<BR ALIGN="LEFT"/>学期  term<BR ALIGN="LEFT"/>成绩  grade</FONT></TD></TR></TABLE>>];
+competition_record [label=<<TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="7" WIDTH="250" COLOR="#cbd5e1"><TR><TD WIDTH="250" BGCOLOR="#0f766e"><FONT COLOR="white" POINT-SIZE="14"><B>竞赛记录</B></FONT><BR/><FONT COLOR="white" POINT-SIZE="10">competition_record</FONT></TD></TR><TR><TD WIDTH="250" ALIGN="LEFT" BGCOLOR="white"><FONT POINT-SIZE="10">标识 competition_record_id<BR ALIGN="LEFT"/>参赛角色  member_role<BR ALIGN="LEFT"/>奖项或参与情况  award</FONT></TD></TR></TABLE>>];
+research_record [label=<<TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="7" WIDTH="250" COLOR="#cbd5e1"><TR><TD WIDTH="250" BGCOLOR="#0f766e"><FONT COLOR="white" POINT-SIZE="14"><B>科研参与记录</B></FONT><BR/><FONT COLOR="white" POINT-SIZE="10">research_record</FONT></TD></TR><TR><TD WIDTH="250" ALIGN="LEFT" BGCOLOR="white"><FONT POINT-SIZE="10">标识 research_record_id<BR ALIGN="LEFT"/>参与角色  member_role<BR ALIGN="LEFT"/>具体贡献  contribution</FONT></TD></TR></TABLE>>];
+tag_category [label=<<TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="7" WIDTH="250" COLOR="#cbd5e1"><TR><TD WIDTH="250" BGCOLOR="#7c3aed"><FONT COLOR="white" POINT-SIZE="14"><B>标签分类</B></FONT><BR/><FONT COLOR="white" POINT-SIZE="10">tag_category</FONT></TD></TR><TR><TD WIDTH="250" ALIGN="LEFT" BGCOLOR="white"><FONT POINT-SIZE="10">标识 category_id<BR ALIGN="LEFT"/>分类代码  category_code<BR ALIGN="LEFT"/>分类名称  category_name</FONT></TD></TR></TABLE>>];
+tag [label=<<TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="7" WIDTH="250" COLOR="#cbd5e1"><TR><TD WIDTH="250" BGCOLOR="#7c3aed"><FONT COLOR="white" POINT-SIZE="14"><B>标签</B></FONT><BR/><FONT COLOR="white" POINT-SIZE="10">tag</FONT></TD></TR><TR><TD WIDTH="250" ALIGN="LEFT" BGCOLOR="white"><FONT POINT-SIZE="10">标识 tag_id<BR ALIGN="LEFT"/>标签代码  tag_code<BR ALIGN="LEFT"/>标签名称  tag_name</FONT></TD></TR></TABLE>>];
+student_tag [label=<<TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="7" WIDTH="250" COLOR="#cbd5e1"><TR><TD WIDTH="250" BGCOLOR="#7c3aed"><FONT COLOR="white" POINT-SIZE="14"><B>学生能力标签</B></FONT><BR/><FONT COLOR="white" POINT-SIZE="10">student_tag</FONT></TD></TR><TR><TD WIDTH="250" ALIGN="LEFT" BGCOLOR="white"><FONT POINT-SIZE="10">标识 student_tag_id<BR ALIGN="LEFT"/>能力等级  level<BR ALIGN="LEFT"/>审核状态  review_status</FONT></TD></TR></TABLE>>];
+tag_evidence [label=<<TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="7" WIDTH="250" COLOR="#cbd5e1"><TR><TD WIDTH="250" BGCOLOR="#7c3aed"><FONT COLOR="white" POINT-SIZE="14"><B>标签证据</B></FONT><BR/><FONT COLOR="white" POINT-SIZE="10">tag_evidence</FONT></TD></TR><TR><TD WIDTH="250" ALIGN="LEFT" BGCOLOR="white"><FONT POINT-SIZE="10">标识 evidence_id<BR ALIGN="LEFT"/>证据类型  evidence_kind<BR ALIGN="LEFT"/>证据说明  description</FONT></TD></TR></TABLE>>];
+tag_review [label=<<TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="7" WIDTH="250" COLOR="#cbd5e1"><TR><TD WIDTH="250" BGCOLOR="#7c3aed"><FONT COLOR="white" POINT-SIZE="14"><B>标签审核</B></FONT><BR/><FONT COLOR="white" POINT-SIZE="10">tag_review</FONT></TD></TR><TR><TD WIDTH="250" ALIGN="LEFT" BGCOLOR="white"><FONT POINT-SIZE="10">标识 review_id<BR ALIGN="LEFT"/>审核结论  decision<BR ALIGN="LEFT"/>审核意见  comment</FONT></TD></TR></TABLE>>];
+student_interest [label=<<TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="7" WIDTH="250" COLOR="#cbd5e1"><TR><TD WIDTH="250" BGCOLOR="#7c3aed"><FONT COLOR="white" POINT-SIZE="14"><B>学生兴趣</B></FONT><BR/><FONT COLOR="white" POINT-SIZE="10">student_interest</FONT></TD></TR><TR><TD WIDTH="250" ALIGN="LEFT" BGCOLOR="white"><FONT POINT-SIZE="10">标识 interest_id<BR ALIGN="LEFT"/>兴趣优先级  priority<BR ALIGN="LEFT"/>设置时间  created_at</FONT></TD></TR></TABLE>>];
+account -> student [label="R01", taillabel="1", headlabel="0..1"];
+student -> course_record [label="R03", taillabel="1", headlabel="0..N"];
+student -> competition_record [label="R05", taillabel="1", headlabel="0..N"];
+student -> research_record [label="R08", taillabel="1", headlabel="0..N"];
+tag_category -> tag [label="R10", taillabel="1", headlabel="0..N"];
+student -> student_tag [label="R11", taillabel="1", headlabel="0..N"];
+tag -> student_tag [label="R12", taillabel="1", headlabel="0..N"];
+student_tag -> tag_evidence [label="R13", taillabel="1", headlabel="0..N"];
+course_record -> tag_evidence [label="R14", taillabel="0..1", headlabel="0..N"];
+competition_record -> tag_evidence [label="R15", taillabel="0..1", headlabel="0..N"];
+research_record -> tag_evidence [label="R16", taillabel="0..1", headlabel="0..N"];
+student_tag -> tag_review [label="R17", taillabel="1", headlabel="0..N"];
+account -> tag_review [label="R18", taillabel="1", headlabel="0..N"];
+student -> student_interest [label="R25", taillabel="1", headlabel="0..N"];
+tag -> student_interest [label="R26", taillabel="1", headlabel="0..N"];
+}

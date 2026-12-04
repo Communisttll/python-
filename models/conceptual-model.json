@@ -1,0 +1,1185 @@
+{
+  "name": "学生画像与科研推荐系统",
+  "code": "research_compass",
+  "version": "0.1",
+  "stage": "CDM",
+  "groups": {
+    "identity": {
+      "name": "账户身份",
+      "color": "#2563eb"
+    },
+    "experience": {
+      "name": "经历档案",
+      "color": "#0f766e"
+    },
+    "tags": {
+      "name": "标签与证据",
+      "color": "#7c3aed"
+    },
+    "targets": {
+      "name": "推荐目标",
+      "color": "#b45309"
+    },
+    "recommendation": {
+      "name": "画像与推荐",
+      "color": "#be185d"
+    },
+    "privacy": {
+      "name": "隐私授权",
+      "color": "#475569"
+    }
+  },
+  "entities": [
+    {
+      "code": "account",
+      "name": "账户",
+      "group": "identity",
+      "description": "统一登录身份与角色；管理员直接使用账户角色。",
+      "attributes": [
+        {
+          "code": "account_id",
+          "name": "唯一标识",
+          "type": "identifier",
+          "required": true,
+          "primary": true
+        },
+        {
+          "code": "login_name",
+          "name": "登录名",
+          "type": "text",
+          "required": true
+        },
+        {
+          "code": "password_hash",
+          "name": "密码散列",
+          "type": "text",
+          "required": true
+        },
+        {
+          "code": "display_name",
+          "name": "显示姓名",
+          "type": "text",
+          "required": true
+        },
+        {
+          "code": "role",
+          "name": "用户角色",
+          "type": "code",
+          "required": true
+        },
+        {
+          "code": "status",
+          "name": "账户状态",
+          "type": "code",
+          "required": true
+        },
+        {
+          "code": "created_at",
+          "name": "创建时间",
+          "type": "datetime",
+          "required": true
+        }
+      ]
+    },
+    {
+      "code": "student",
+      "name": "学生",
+      "group": "identity",
+      "description": "学生业务档案，姓名从账户获取。",
+      "attributes": [
+        {
+          "code": "student_id",
+          "name": "唯一标识",
+          "type": "identifier",
+          "required": true,
+          "primary": true
+        },
+        {
+          "code": "student_no",
+          "name": "学号",
+          "type": "text",
+          "required": true
+        },
+        {
+          "code": "major",
+          "name": "专业",
+          "type": "text",
+          "required": true
+        },
+        {
+          "code": "cohort",
+          "name": "入学年级",
+          "type": "integer",
+          "required": true
+        },
+        {
+          "code": "bio",
+          "name": "自我介绍",
+          "type": "text",
+          "required": false
+        }
+      ]
+    },
+    {
+      "code": "mentor",
+      "name": "导师",
+      "group": "identity",
+      "description": "教师或导师业务档案。",
+      "attributes": [
+        {
+          "code": "mentor_id",
+          "name": "唯一标识",
+          "type": "identifier",
+          "required": true,
+          "primary": true
+        },
+        {
+          "code": "staff_no",
+          "name": "教师编号",
+          "type": "text",
+          "required": true
+        },
+        {
+          "code": "department",
+          "name": "院系或单位",
+          "type": "text",
+          "required": true
+        },
+        {
+          "code": "title",
+          "name": "职称",
+          "type": "text",
+          "required": true
+        },
+        {
+          "code": "bio",
+          "name": "研究方向介绍",
+          "type": "text",
+          "required": true
+        }
+      ]
+    },
+    {
+      "code": "course",
+      "name": "课程",
+      "group": "experience",
+      "description": "课程目录，同一课程可有不同学期的学习记录。",
+      "attributes": [
+        {
+          "code": "course_id",
+          "name": "唯一标识",
+          "type": "identifier",
+          "required": true,
+          "primary": true
+        },
+        {
+          "code": "course_code",
+          "name": "课程代码",
+          "type": "text",
+          "required": true
+        },
+        {
+          "code": "course_name",
+          "name": "课程名称",
+          "type": "text",
+          "required": true
+        },
+        {
+          "code": "credits",
+          "name": "学分",
+          "type": "decimal",
+          "required": true
+        }
+      ]
+    },
+    {
+      "code": "course_record",
+      "name": "课程记录",
+      "group": "experience",
+      "description": "学生在某学期的课程成绩事实。",
+      "attributes": [
+        {
+          "code": "course_record_id",
+          "name": "唯一标识",
+          "type": "identifier",
+          "required": true,
+          "primary": true
+        },
+        {
+          "code": "term",
+          "name": "学期",
+          "type": "text",
+          "required": true
+        },
+        {
+          "code": "grade",
+          "name": "成绩",
+          "type": "decimal",
+          "required": true
+        },
+        {
+          "code": "recorded_at",
+          "name": "录入时间",
+          "type": "datetime",
+          "required": true
+        }
+      ]
+    },
+    {
+      "code": "competition",
+      "name": "竞赛",
+      "group": "experience",
+      "description": "按赛季区分的竞赛目录，也是竞赛推荐的基础对象。",
+      "attributes": [
+        {
+          "code": "competition_id",
+          "name": "唯一标识",
+          "type": "identifier",
+          "required": true,
+          "primary": true
+        },
+        {
+          "code": "competition_name",
+          "name": "竞赛名称",
+          "type": "text",
+          "required": true
+        },
+        {
+          "code": "competition_level",
+          "name": "竞赛级别",
+          "type": "code",
+          "required": true
+        },
+        {
+          "code": "season",
+          "name": "赛季",
+          "type": "text",
+          "required": true
+        },
+        {
+          "code": "organizer",
+          "name": "主办方",
+          "type": "text",
+          "required": true
+        }
+      ]
+    },
+    {
+      "code": "competition_record",
+      "name": "竞赛记录",
+      "group": "experience",
+      "description": "学生在竞赛中的角色与获奖记录。",
+      "attributes": [
+        {
+          "code": "competition_record_id",
+          "name": "唯一标识",
+          "type": "identifier",
+          "required": true,
+          "primary": true
+        },
+        {
+          "code": "member_role",
+          "name": "参赛角色",
+          "type": "text",
+          "required": true
+        },
+        {
+          "code": "award",
+          "name": "奖项或参与情况",
+          "type": "text",
+          "required": true
+        },
+        {
+          "code": "participated_on",
+          "name": "参与日期",
+          "type": "date",
+          "required": true
+        }
+      ]
+    },
+    {
+      "code": "research_project",
+      "name": "科研课题",
+      "group": "experience",
+      "description": "科研课题或既往科研项目；校外经历可暂不关联系统内导师。",
+      "attributes": [
+        {
+          "code": "project_id",
+          "name": "唯一标识",
+          "type": "identifier",
+          "required": true,
+          "primary": true
+        },
+        {
+          "code": "project_title",
+          "name": "课题名称",
+          "type": "text",
+          "required": true
+        },
+        {
+          "code": "research_direction",
+          "name": "研究方向",
+          "type": "text",
+          "required": true
+        },
+        {
+          "code": "summary",
+          "name": "课题简介",
+          "type": "text",
+          "required": true
+        },
+        {
+          "code": "status",
+          "name": "课题状态",
+          "type": "code",
+          "required": true
+        },
+        {
+          "code": "starts_on",
+          "name": "开始日期",
+          "type": "date",
+          "required": true
+        },
+        {
+          "code": "ends_on",
+          "name": "结束日期",
+          "type": "date",
+          "required": false
+        }
+      ]
+    },
+    {
+      "code": "research_record",
+      "name": "科研参与记录",
+      "group": "experience",
+      "description": "学生参与课题的角色、贡献和时间范围。",
+      "attributes": [
+        {
+          "code": "research_record_id",
+          "name": "唯一标识",
+          "type": "identifier",
+          "required": true,
+          "primary": true
+        },
+        {
+          "code": "member_role",
+          "name": "参与角色",
+          "type": "text",
+          "required": true
+        },
+        {
+          "code": "contribution",
+          "name": "具体贡献",
+          "type": "text",
+          "required": true
+        },
+        {
+          "code": "joined_on",
+          "name": "加入日期",
+          "type": "date",
+          "required": true
+        },
+        {
+          "code": "left_on",
+          "name": "退出日期",
+          "type": "date",
+          "required": false
+        }
+      ]
+    },
+    {
+      "code": "tag_category",
+      "name": "标签分类",
+      "group": "tags",
+      "description": "课程、技能、竞赛、科研四类可维护标签目录。",
+      "attributes": [
+        {
+          "code": "category_id",
+          "name": "唯一标识",
+          "type": "identifier",
+          "required": true,
+          "primary": true
+        },
+        {
+          "code": "category_code",
+          "name": "分类代码",
+          "type": "code",
+          "required": true
+        },
+        {
+          "code": "category_name",
+          "name": "分类名称",
+          "type": "text",
+          "required": true
+        },
+        {
+          "code": "description",
+          "name": "分类说明",
+          "type": "text",
+          "required": true
+        }
+      ]
+    },
+    {
+      "code": "tag",
+      "name": "标签",
+      "group": "tags",
+      "description": "可用于能力、兴趣和机会要求的共同词汇。",
+      "attributes": [
+        {
+          "code": "tag_id",
+          "name": "唯一标识",
+          "type": "identifier",
+          "required": true,
+          "primary": true
+        },
+        {
+          "code": "tag_code",
+          "name": "标签代码",
+          "type": "code",
+          "required": true
+        },
+        {
+          "code": "tag_name",
+          "name": "标签名称",
+          "type": "text",
+          "required": true
+        },
+        {
+          "code": "description",
+          "name": "能力等级说明",
+          "type": "text",
+          "required": true
+        }
+      ]
+    },
+    {
+      "code": "student_tag",
+      "name": "学生能力标签",
+      "group": "tags",
+      "description": "学生申报的能力等级与当前审核状态。",
+      "attributes": [
+        {
+          "code": "student_tag_id",
+          "name": "唯一标识",
+          "type": "identifier",
+          "required": true,
+          "primary": true
+        },
+        {
+          "code": "level",
+          "name": "能力等级",
+          "type": "integer",
+          "required": true
+        },
+        {
+          "code": "review_status",
+          "name": "审核状态",
+          "type": "code",
+          "required": true
+        },
+        {
+          "code": "submitted_at",
+          "name": "提交时间",
+          "type": "datetime",
+          "required": true
+        }
+      ]
+    },
+    {
+      "code": "tag_evidence",
+      "name": "标签证据",
+      "group": "tags",
+      "description": "能力标签的来源材料；具体经历来源至多选择一种，自述可无经历外键。",
+      "attributes": [
+        {
+          "code": "evidence_id",
+          "name": "唯一标识",
+          "type": "identifier",
+          "required": true,
+          "primary": true
+        },
+        {
+          "code": "evidence_kind",
+          "name": "证据类型",
+          "type": "code",
+          "required": true
+        },
+        {
+          "code": "description",
+          "name": "证据说明",
+          "type": "text",
+          "required": true
+        },
+        {
+          "code": "submitted_at",
+          "name": "提交时间",
+          "type": "datetime",
+          "required": true
+        }
+      ]
+    },
+    {
+      "code": "tag_review",
+      "name": "标签审核",
+      "group": "tags",
+      "description": "追加保存管理员对标签证据的审核结论。",
+      "attributes": [
+        {
+          "code": "review_id",
+          "name": "唯一标识",
+          "type": "identifier",
+          "required": true,
+          "primary": true
+        },
+        {
+          "code": "decision",
+          "name": "审核结论",
+          "type": "code",
+          "required": true
+        },
+        {
+          "code": "comment",
+          "name": "审核意见",
+          "type": "text",
+          "required": true
+        },
+        {
+          "code": "reviewed_at",
+          "name": "审核时间",
+          "type": "datetime",
+          "required": true
+        }
+      ]
+    },
+    {
+      "code": "student_interest",
+      "name": "学生兴趣",
+      "group": "tags",
+      "description": "独立于已验证能力的研究兴趣及优先级。",
+      "attributes": [
+        {
+          "code": "interest_id",
+          "name": "唯一标识",
+          "type": "identifier",
+          "required": true,
+          "primary": true
+        },
+        {
+          "code": "priority",
+          "name": "兴趣优先级",
+          "type": "integer",
+          "required": true
+        },
+        {
+          "code": "created_at",
+          "name": "设置时间",
+          "type": "datetime",
+          "required": true
+        }
+      ]
+    },
+    {
+      "code": "recommendation_target",
+      "name": "推荐对象",
+      "group": "targets",
+      "description": "导师、课题、竞赛的统一推荐目录；按类型关联唯一基础对象。",
+      "attributes": [
+        {
+          "code": "target_id",
+          "name": "唯一标识",
+          "type": "identifier",
+          "required": true,
+          "primary": true
+        },
+        {
+          "code": "target_kind",
+          "name": "对象类型",
+          "type": "code",
+          "required": true
+        },
+        {
+          "code": "headline",
+          "name": "展示标题",
+          "type": "text",
+          "required": true
+        },
+        {
+          "code": "summary",
+          "name": "推荐对象简介",
+          "type": "text",
+          "required": true
+        },
+        {
+          "code": "status",
+          "name": "发布状态",
+          "type": "code",
+          "required": true
+        },
+        {
+          "code": "deadline",
+          "name": "截止时间",
+          "type": "datetime",
+          "required": false
+        },
+        {
+          "code": "created_at",
+          "name": "创建时间",
+          "type": "datetime",
+          "required": true
+        }
+      ]
+    },
+    {
+      "code": "target_requirement",
+      "name": "对象标签要求",
+      "group": "targets",
+      "description": "推荐对象对标签的等级要求和重要性。",
+      "attributes": [
+        {
+          "code": "requirement_id",
+          "name": "唯一标识",
+          "type": "identifier",
+          "required": true,
+          "primary": true
+        },
+        {
+          "code": "required_level",
+          "name": "要求等级",
+          "type": "integer",
+          "required": true
+        },
+        {
+          "code": "importance",
+          "name": "重要性",
+          "type": "integer",
+          "required": true
+        }
+      ]
+    },
+    {
+      "code": "recommendation_policy",
+      "name": "推荐策略",
+      "group": "recommendation",
+      "description": "不可变的评分策略版本，初始为能力80%、兴趣20%。",
+      "attributes": [
+        {
+          "code": "policy_id",
+          "name": "唯一标识",
+          "type": "identifier",
+          "required": true,
+          "primary": true
+        },
+        {
+          "code": "version_code",
+          "name": "版本号",
+          "type": "text",
+          "required": true
+        },
+        {
+          "code": "policy_name",
+          "name": "策略名称",
+          "type": "text",
+          "required": true
+        },
+        {
+          "code": "ability_weight",
+          "name": "能力权重",
+          "type": "decimal",
+          "required": true
+        },
+        {
+          "code": "interest_weight",
+          "name": "兴趣权重",
+          "type": "decimal",
+          "required": true
+        },
+        {
+          "code": "is_active",
+          "name": "当前启用",
+          "type": "boolean",
+          "required": true
+        },
+        {
+          "code": "created_at",
+          "name": "创建时间",
+          "type": "datetime",
+          "required": true
+        }
+      ]
+    },
+    {
+      "code": "profile_snapshot",
+      "name": "画像快照",
+      "group": "recommendation",
+      "description": "推荐时使用的历史画像，包括审核能力、兴趣和证据摘要。",
+      "attributes": [
+        {
+          "code": "snapshot_id",
+          "name": "唯一标识",
+          "type": "identifier",
+          "required": true,
+          "primary": true
+        },
+        {
+          "code": "version_no",
+          "name": "学生内版本号",
+          "type": "integer",
+          "required": true
+        },
+        {
+          "code": "snapshot_data",
+          "name": "历史画像内容",
+          "type": "document",
+          "required": true
+        },
+        {
+          "code": "created_at",
+          "name": "生成时间",
+          "type": "datetime",
+          "required": true
+        }
+      ]
+    },
+    {
+      "code": "recommendation_run",
+      "name": "推荐批次",
+      "group": "recommendation",
+      "description": "一次正式推荐计算，固定画像输入和策略版本。",
+      "attributes": [
+        {
+          "code": "run_id",
+          "name": "唯一标识",
+          "type": "identifier",
+          "required": true,
+          "primary": true
+        },
+        {
+          "code": "generated_at",
+          "name": "生成时间",
+          "type": "datetime",
+          "required": true
+        }
+      ]
+    },
+    {
+      "code": "recommendation_item",
+      "name": "推荐结果",
+      "group": "recommendation",
+      "description": "一个批次对一个目标的分项得分与当时的要求、证据和差距。",
+      "attributes": [
+        {
+          "code": "item_id",
+          "name": "唯一标识",
+          "type": "identifier",
+          "required": true,
+          "primary": true
+        },
+        {
+          "code": "ability_score",
+          "name": "能力得分",
+          "type": "decimal",
+          "required": true
+        },
+        {
+          "code": "interest_score",
+          "name": "兴趣得分",
+          "type": "decimal",
+          "required": true
+        },
+        {
+          "code": "total_score",
+          "name": "综合得分",
+          "type": "decimal",
+          "required": true
+        },
+        {
+          "code": "explanation_data",
+          "name": "评分解释及要求快照",
+          "type": "document",
+          "required": true
+        }
+      ]
+    },
+    {
+      "code": "recommendation_feedback",
+      "name": "推荐反馈",
+      "group": "recommendation",
+      "description": "记录每次点击和学生的推荐态度。",
+      "attributes": [
+        {
+          "code": "feedback_id",
+          "name": "唯一标识",
+          "type": "identifier",
+          "required": true,
+          "primary": true
+        },
+        {
+          "code": "action",
+          "name": "反馈类型",
+          "type": "code",
+          "required": true
+        },
+        {
+          "code": "reason",
+          "name": "反馈理由",
+          "type": "text",
+          "required": false
+        },
+        {
+          "code": "occurred_at",
+          "name": "发生时间",
+          "type": "datetime",
+          "required": true
+        }
+      ]
+    },
+    {
+      "code": "privacy_grant",
+      "name": "隐私授权",
+      "group": "privacy",
+      "description": "学生向指定导师开放指定资料范围，可到期或撤销。",
+      "attributes": [
+        {
+          "code": "grant_id",
+          "name": "唯一标识",
+          "type": "identifier",
+          "required": true,
+          "primary": true
+        },
+        {
+          "code": "scope",
+          "name": "资料范围",
+          "type": "code",
+          "required": true
+        },
+        {
+          "code": "granted_at",
+          "name": "授权时间",
+          "type": "datetime",
+          "required": true
+        },
+        {
+          "code": "expires_at",
+          "name": "到期时间",
+          "type": "datetime",
+          "required": false
+        },
+        {
+          "code": "revoked_at",
+          "name": "撤销时间",
+          "type": "datetime",
+          "required": false
+        }
+      ]
+    }
+  ],
+  "relationships": [
+    {
+      "id": "R01",
+      "parent": "account",
+      "child": "student",
+      "foreign_key": "account_id",
+      "label": "对应学生档案",
+      "parent_optional": false,
+      "child_unique": true
+    },
+    {
+      "id": "R02",
+      "parent": "account",
+      "child": "mentor",
+      "foreign_key": "account_id",
+      "label": "对应导师档案",
+      "parent_optional": false,
+      "child_unique": true
+    },
+    {
+      "id": "R03",
+      "parent": "student",
+      "child": "course_record",
+      "foreign_key": "student_id",
+      "label": "拥有课程记录",
+      "parent_optional": false,
+      "child_unique": false
+    },
+    {
+      "id": "R04",
+      "parent": "course",
+      "child": "course_record",
+      "foreign_key": "course_id",
+      "label": "对应课程",
+      "parent_optional": false,
+      "child_unique": false
+    },
+    {
+      "id": "R05",
+      "parent": "student",
+      "child": "competition_record",
+      "foreign_key": "student_id",
+      "label": "拥有参赛记录",
+      "parent_optional": false,
+      "child_unique": false
+    },
+    {
+      "id": "R06",
+      "parent": "competition",
+      "child": "competition_record",
+      "foreign_key": "competition_id",
+      "label": "对应竞赛",
+      "parent_optional": false,
+      "child_unique": false
+    },
+    {
+      "id": "R07",
+      "parent": "mentor",
+      "child": "research_project",
+      "foreign_key": "mentor_id",
+      "label": "指导课题",
+      "parent_optional": true,
+      "child_unique": false
+    },
+    {
+      "id": "R08",
+      "parent": "student",
+      "child": "research_record",
+      "foreign_key": "student_id",
+      "label": "拥有科研记录",
+      "parent_optional": false,
+      "child_unique": false
+    },
+    {
+      "id": "R09",
+      "parent": "research_project",
+      "child": "research_record",
+      "foreign_key": "project_id",
+      "label": "对应课题",
+      "parent_optional": false,
+      "child_unique": false
+    },
+    {
+      "id": "R10",
+      "parent": "tag_category",
+      "child": "tag",
+      "foreign_key": "category_id",
+      "label": "包含标签",
+      "parent_optional": false,
+      "child_unique": false
+    },
+    {
+      "id": "R11",
+      "parent": "student",
+      "child": "student_tag",
+      "foreign_key": "student_id",
+      "label": "申报能力",
+      "parent_optional": false,
+      "child_unique": false
+    },
+    {
+      "id": "R12",
+      "parent": "tag",
+      "child": "student_tag",
+      "foreign_key": "tag_id",
+      "label": "定义能力标签",
+      "parent_optional": false,
+      "child_unique": false
+    },
+    {
+      "id": "R13",
+      "parent": "student_tag",
+      "child": "tag_evidence",
+      "foreign_key": "student_tag_id",
+      "label": "提供证据",
+      "parent_optional": false,
+      "child_unique": false
+    },
+    {
+      "id": "R14",
+      "parent": "course_record",
+      "child": "tag_evidence",
+      "foreign_key": "course_record_id",
+      "label": "课程来源",
+      "parent_optional": true,
+      "child_unique": false
+    },
+    {
+      "id": "R15",
+      "parent": "competition_record",
+      "child": "tag_evidence",
+      "foreign_key": "competition_record_id",
+      "label": "竞赛来源",
+      "parent_optional": true,
+      "child_unique": false
+    },
+    {
+      "id": "R16",
+      "parent": "research_record",
+      "child": "tag_evidence",
+      "foreign_key": "research_record_id",
+      "label": "科研来源",
+      "parent_optional": true,
+      "child_unique": false
+    },
+    {
+      "id": "R17",
+      "parent": "student_tag",
+      "child": "tag_review",
+      "foreign_key": "student_tag_id",
+      "label": "接受审核",
+      "parent_optional": false,
+      "child_unique": false
+    },
+    {
+      "id": "R18",
+      "parent": "account",
+      "child": "tag_review",
+      "foreign_key": "reviewer_id",
+      "label": "执行审核",
+      "parent_optional": false,
+      "child_unique": false
+    },
+    {
+      "id": "R19",
+      "parent": "mentor",
+      "child": "recommendation_target",
+      "foreign_key": "mentor_id",
+      "label": "导师推荐入口",
+      "parent_optional": true,
+      "child_unique": true
+    },
+    {
+      "id": "R20",
+      "parent": "research_project",
+      "child": "recommendation_target",
+      "foreign_key": "project_id",
+      "label": "课题推荐入口",
+      "parent_optional": true,
+      "child_unique": true
+    },
+    {
+      "id": "R21",
+      "parent": "competition",
+      "child": "recommendation_target",
+      "foreign_key": "competition_id",
+      "label": "竞赛推荐入口",
+      "parent_optional": true,
+      "child_unique": true
+    },
+    {
+      "id": "R22",
+      "parent": "account",
+      "child": "recommendation_target",
+      "foreign_key": "publisher_id",
+      "label": "发布对象",
+      "parent_optional": false,
+      "child_unique": false
+    },
+    {
+      "id": "R23",
+      "parent": "recommendation_target",
+      "child": "target_requirement",
+      "foreign_key": "target_id",
+      "label": "配置要求",
+      "parent_optional": false,
+      "child_unique": false
+    },
+    {
+      "id": "R24",
+      "parent": "tag",
+      "child": "target_requirement",
+      "foreign_key": "tag_id",
+      "label": "定义要求标签",
+      "parent_optional": false,
+      "child_unique": false
+    },
+    {
+      "id": "R25",
+      "parent": "student",
+      "child": "student_interest",
+      "foreign_key": "student_id",
+      "label": "设置兴趣",
+      "parent_optional": false,
+      "child_unique": false
+    },
+    {
+      "id": "R26",
+      "parent": "tag",
+      "child": "student_interest",
+      "foreign_key": "tag_id",
+      "label": "定义兴趣标签",
+      "parent_optional": false,
+      "child_unique": false
+    },
+    {
+      "id": "R27",
+      "parent": "student",
+      "child": "profile_snapshot",
+      "foreign_key": "student_id",
+      "label": "保存画像",
+      "parent_optional": false,
+      "child_unique": false
+    },
+    {
+      "id": "R28",
+      "parent": "profile_snapshot",
+      "child": "recommendation_run",
+      "foreign_key": "snapshot_id",
+      "label": "作为计算输入",
+      "parent_optional": false,
+      "child_unique": false
+    },
+    {
+      "id": "R29",
+      "parent": "recommendation_policy",
+      "child": "recommendation_run",
+      "foreign_key": "policy_id",
+      "label": "使用策略版本",
+      "parent_optional": false,
+      "child_unique": false
+    },
+    {
+      "id": "R30",
+      "parent": "recommendation_run",
+      "child": "recommendation_item",
+      "foreign_key": "run_id",
+      "label": "产生结果",
+      "parent_optional": false,
+      "child_unique": false
+    },
+    {
+      "id": "R31",
+      "parent": "recommendation_target",
+      "child": "recommendation_item",
+      "foreign_key": "target_id",
+      "label": "获得评分",
+      "parent_optional": false,
+      "child_unique": false
+    },
+    {
+      "id": "R32",
+      "parent": "recommendation_item",
+      "child": "recommendation_feedback",
+      "foreign_key": "item_id",
+      "label": "记录反馈",
+      "parent_optional": false,
+      "child_unique": false
+    },
+    {
+      "id": "R33",
+      "parent": "student",
+      "child": "privacy_grant",
+      "foreign_key": "student_id",
+      "label": "主动授权",
+      "parent_optional": false,
+      "child_unique": false
+    },
+    {
+      "id": "R34",
+      "parent": "mentor",
+      "child": "privacy_grant",
+      "foreign_key": "mentor_id",
+      "label": "接收授权",
+      "parent_optional": false,
+      "child_unique": false
+    }
+  ]
+}
