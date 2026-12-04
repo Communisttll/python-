@@ -120,4 +120,10 @@ python -m venv .venv
 
 本项目已有规划、模型与数据库阶段提交，本阶段补充应用与正式演示素材。用户提供的远端为 `https://github.com/Communisttll/python-`，课程设计使用独立 `research-compass` 分支，保留远端原 `main` 分支的 Python 作业。
 
+项目分支已推送并比对远端提交。获取课程设计时请指定分支：
+
+```powershell
+git clone --branch research-compass --single-branch https://github.com/Communisttll/python-.git research-compass
+```
+
 题库原文要求 Gitee，本次按照用户提供的 GitHub 仓库交付；平台差异在规划和验收索引中明确记录。推送后用 `git ls-remote origin refs/heads/research-compass` 与本地提交编号比对。

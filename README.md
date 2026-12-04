@@ -42,7 +42,7 @@ PostgreSQL 18.6 项目库包含 23 张业务表、34 条外键、3 个视图、1
 
 视频为真实浏览器操作与中文字幕，覆盖材料提交、审核、推荐变化、历史回看与授权撤销。成片已验证可解码，并抽查五个关键画面。
 
-远端采用用户提供的 [GitHub 仓库](https://github.com/Communisttll/python-)；项目使用独立的 `research-compass` 分支，原 `main` 分支的 Python 作业保持原有内容。课程原文的 Gitee 要求与本次指定平台的差异已记录在验收索引中。
+项目已上传至用户指定仓库的 [research-compass 分支](https://github.com/Communisttll/python-/tree/research-compass)，已核对远端提交；原 `main` 分支的 Python 作业保留。课程原文的 Gitee 要求与本次指定 GitHub 的差异已记录在验收索引中。
 
 ## 实现方向
 
