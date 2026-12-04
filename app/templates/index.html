@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#143b37">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='10' fill='%23143b37'/%3E%3Ctext x='7' y='30' font-size='30' fill='%23d3e5a9'%3E✦%3C/text%3E%3C/svg%3E">
+  <title>科研导航 Research Compass</title>
+  <link rel="stylesheet" href="/static/style.css">
+  <script src="/static/app.js" defer></script>
+</head>
+<body>
+  <section id="login-screen" class="login-screen">
+    <div class="login-story">
+      <div class="brand"><span class="brand-mark">✦</span><span>科研导航<small>RESEARCH COMPASS</small></span></div>
+      <div class="login-copy"><span class="eyebrow light">IEEE HONORS PROGRAM</span><h1>从能力证据，<br>找到下一步。</h1><p>连接课程、竞赛与科研经历，<br>让每一次推荐都有清晰的依据。</p></div>
+      <div class="orbit-art" aria-hidden="true"><i></i><i></i><i></i><b>✦</b><span class="orbit-tag one">课程与技能</span><span class="orbit-tag two">导师与课题</span><span class="orbit-tag three">成长与机会</span></div>
+      <div class="login-footer">YOUR EXPERIENCE. YOUR NEXT STEP.</div>
+    </div>
+    <div class="login-panel">
+      <div class="login-box"><span class="eyebrow">WELCOME BACK</span><h2>开启你的科研成长之旅</h2><p class="muted">登录工作台，查看画像、机会与成长路径。</p>
+        <form id="login-form"><label>登录名<input name="login_name" autocomplete="username" value="student_lin" required></label><label>密码<input name="password" type="password" autocomplete="current-password" value="Compass2026!" required></label><button class="button primary full" type="submit">进入工作台 <span>→</span></button><p id="login-error" class="form-error" role="alert"></p></form>
+        <div class="demo-divider"><span>快速体验不同视角</span></div>
+        <div class="demo-roles"><button data-demo="student_lin"><b>学生</b><small>画像与成长</small></button><button data-demo="mentor_zhang"><b>导师</b><small>机会与授权</small></button><button data-demo="admin"><b>管理员</b><small>审核与策略</small></button></div>
+        <p class="login-note">演示资料均为构造数据。演示账户初始密码：Compass2026!</p>
+      </div>
+    </div>
+  </section>
+  <div id="app-shell" class="app-shell hidden">
+    <aside class="sidebar"><a class="brand" href="#" data-nav="overview"><span class="brand-mark">✦</span><span>科研导航<small>RESEARCH COMPASS</small></span></a><div id="role-label" class="sidebar-label"></div><nav id="navigation" aria-label="主要导航"></nav><div class="sidebar-bottom"><div class="sidebar-note"><span>✧</span><b>成长有迹可循</b><small>从一份材料，到下一次机会</small></div><button class="switch-role" data-action="logout"><span>⇄</span> 切换账户</button></div></aside>
+    <div class="main-shell"><header class="topbar"><div><span class="topbar-program">IEEE 荣誉班</span><span class="topbar-divider">/</span><span id="breadcrumb"></span></div><div class="topbar-user"><span class="live-dot"></span><span id="user-name"></span><span id="user-avatar" class="avatar"></span></div></header><main id="content" tabindex="-1"></main><footer class="page-footer"><span>Research Compass</span><span>以证据认识自己 · 以行动拓展机会</span></footer></div>
+  </div>
+  <dialog id="modal" class="modal"></dialog>
+  <div id="toast" class="toast hidden" role="status"></div>
+</body>
+</html>

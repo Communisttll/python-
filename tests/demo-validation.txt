@@ -1,0 +1,62 @@
+ENCODER video/mp4
+SCENE 0s 科研导航 · 学生画像与科研推荐系统
+SCENE 9s 01 / 三类角色
+127.0.0.1 - - [04/Dec/2026 12:54:33] "GET / HTTP/1.1" 200 -
+127.0.0.1 - - [04/Dec/2026 12:54:33] "GET /static/style.css HTTP/1.1" 304 -
+127.0.0.1 - - [04/Dec/2026 12:54:33] "GET /static/app.js HTTP/1.1" 304 -
+127.0.0.1 - - [04/Dec/2026 12:54:33] "GET /api/me HTTP/1.1" 401 -
+SCENE 16s 02 / 有证据的能力画像
+127.0.0.1 - - [04/Dec/2026 12:54:41] "POST /api/login HTTP/1.1" 200 -
+127.0.0.1 - - [04/Dec/2026 12:54:41] "GET /api/student/workspace HTTP/1.1" 200 -
+SCENE 24s 03 / 推荐从真实画像出发
+SCENE 31s 04 / 完善课程经历
+127.0.0.1 - - [04/Dec/2026 12:55:01] "POST /api/student/records/course HTTP/1.1" 200 -
+127.0.0.1 - - [04/Dec/2026 12:55:01] "GET /api/student/workspace HTTP/1.1" 200 -
+SCENE 37s 05 / 提交能力及证据
+127.0.0.1 - - [04/Dec/2026 12:55:08] "PUT /api/student/tags/3 HTTP/1.1" 200 -
+127.0.0.1 - - [04/Dec/2026 12:55:09] "GET /api/student/workspace HTTP/1.1" 200 -
+SCENE 44s 06 / 解释分数与能力差距
+127.0.0.1 - - [04/Dec/2026 12:55:09] "POST /api/student/feedback HTTP/1.1" 200 -
+SCENE 54s 07 / 成长路线试算
+127.0.0.1 - - [04/Dec/2026 12:55:18] "POST /api/student/simulate HTTP/1.1" 200 -
+SCENE 66s 08 / 先判断准备方向，再提交真实材料
+SCENE 73s 09 / 学生掌握资料开放范围
+127.0.0.1 - - [04/Dec/2026 12:55:44] "POST /api/logout HTTP/1.1" 200 -
+SCENE 80s 10 / 管理员核对证据
+127.0.0.1 - - [04/Dec/2026 12:55:44] "POST /api/login HTTP/1.1" 200 -
+127.0.0.1 - - [04/Dec/2026 12:55:44] "GET /api/admin/workspace HTTP/1.1" 200 -
+127.0.0.1 - - [04/Dec/2026 12:55:53] "POST /api/admin/reviews/103 HTTP/1.1" 200 -
+127.0.0.1 - - [04/Dec/2026 12:55:53] "GET /api/admin/workspace HTTP/1.1" 200 -
+SCENE 89s 11 / 策略有版本，反馈可观察
+127.0.0.1 - - [04/Dec/2026 12:56:01] "POST /api/logout HTTP/1.1" 200 -
+SCENE 97s 12 / 刷新正式推荐
+127.0.0.1 - - [04/Dec/2026 12:56:02] "POST /api/login HTTP/1.1" 200 -
+127.0.0.1 - - [04/Dec/2026 12:56:02] "GET /api/student/workspace HTTP/1.1" 200 -
+127.0.0.1 - - [04/Dec/2026 12:56:02] "POST /api/student/recommendations HTTP/1.1" 200 -
+127.0.0.1 - - [04/Dec/2026 12:56:02] "GET /api/student/workspace HTTP/1.1" 200 -
+SCENE 108s 13 / 保存每一次成长
+SCENE 116s 14 / 历史评分仍可追溯
+127.0.0.1 - - [04/Dec/2026 12:56:20] "GET /api/student/recommendations?run_id=1 HTTP/1.1" 200 -
+127.0.0.1 - - [04/Dec/2026 12:56:20] "POST /api/student/feedback HTTP/1.1" 200 -
+127.0.0.1 - - [04/Dec/2026 12:56:28] "POST /api/logout HTTP/1.1" 200 -
+SCENE 124s 15 / 导师按授权范围查看
+127.0.0.1 - - [04/Dec/2026 12:56:28] "POST /api/login HTTP/1.1" 200 -
+127.0.0.1 - - [04/Dec/2026 12:56:28] "GET /api/mentor/workspace HTTP/1.1" 200 -
+127.0.0.1 - - [04/Dec/2026 12:56:28] "GET /api/mentor/students/1 HTTP/1.1" 200 -
+127.0.0.1 - - [04/Dec/2026 12:56:37] "POST /api/logout HTTP/1.1" 200 -
+SCENE 133s 16 / 授权可随时撤销
+127.0.0.1 - - [04/Dec/2026 12:56:38] "POST /api/login HTTP/1.1" 200 -
+127.0.0.1 - - [04/Dec/2026 12:56:38] "GET /api/student/workspace HTTP/1.1" 200 -
+127.0.0.1 - - [04/Dec/2026 12:56:43] "PUT /api/student/grants/1 HTTP/1.1" 200 -
+127.0.0.1 - - [04/Dec/2026 12:56:43] "GET /api/student/workspace HTTP/1.1" 200 -
+127.0.0.1 - - [04/Dec/2026 12:56:43] "POST /api/logout HTTP/1.1" 200 -
+SCENE 139s 17 / 撤销后，导师无法继续查看
+127.0.0.1 - - [04/Dec/2026 12:56:43] "POST /api/login HTTP/1.1" 200 -
+127.0.0.1 - - [04/Dec/2026 12:56:43] "GET /api/mentor/workspace HTTP/1.1" 200 -
+127.0.0.1 - - [04/Dec/2026 12:56:43] "GET /api/mentor/students/1 HTTP/1.1" 404 -
+SCENE 146s 18 / 导师维护机会与能力要求
+SCENE 154s 19 / 从模型到实际运行
+SCENE 161s 科研导航 / 成长有迹可循
+VIDEO D:\SQL\research-compass\output\demo\research-compass-demo.mp4 | 167.4 s | 4512217 bytes | 1440 × 900
+
+Disposable test database removed; main database table counts unchanged.

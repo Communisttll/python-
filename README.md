@@ -2,7 +2,7 @@
 
 本项目完成数据库课程设计选题 12，以学生经历和审核后的能力标签为依据，推荐导师、课题和竞赛，并说明推荐理由与能力差距。
 
-当前阶段：**已完成规划、原生 CDM/LDM/PDM 与数据库核心；下一阶段实现交互应用**。
+当前阶段：**规划、原生 CDM/LDM/PDM、数据库、三类角色应用、成长试算与展示视频均已完成并验证**。
 
 ## 设计入口
 
@@ -15,17 +15,34 @@
 - [结构化模型源文件](models/conceptual-model.json)
 - [逻辑与物理设计](docs/04-logical-physical-design.md)
 - [数据库启动与验证说明](docs/05-database-runbook.md)
+- [应用部署与使用](docs/06-app-runbook.md)
+- [演示流程与讲解](docs/07-demo-guide.md)
+- [实验验收索引](docs/08-submission-checklist.md)
 
 ## 当前可运行内容
 
-PostgreSQL 18.6 项目库包含 23 张业务表、34 条外键、3 个视图、1 个审核触发器和 4 个业务函数。5 名学生、3 位导师、9 个推荐对象的演示数据已生成 45 条可解释推荐。核心验证和 pgAdmin 4 查询已通过。
+PostgreSQL 18.6 项目库包含 23 张业务表、34 条外键、3 个视图、1 个审核触发器和 4 个业务函数。5 名学生、3 位导师、9 个推荐对象的演示数据已生成 45 条可解释推荐。核心验证、pgAdmin 4 查询、7 组应用业务测试和浏览器完整流程已通过。
 
 ```powershell
-.\scripts\start-database.ps1
+.\scripts\start-app.ps1
 .\scripts\start-pgadmin.ps1
 ```
 
-在 pgAdmin 4 展开“数据库课程设计”中的项目连接，查看 `research_compass`。连接为 `127.0.0.1:55433`，数据和 pgAdmin 桌面缓存均在项目 `.runtime` 内。初始化顺序与模型提示见运行说明。
+运行应用后打开 **http://127.0.0.1:8008**。登录页可直接体验学生、导师、管理员三种角色；演示账户为 `student_lin`、`mentor_zhang`、`admin`，初始密码均为 `Compass2026!`。
+
+在 pgAdmin 4 展开“数据库课程设计”中的项目连接，查看 `research_compass`。连接为 `127.0.0.1:55433`，数据和 pgAdmin 桌面缓存均在项目 `.runtime` 内。当前机器复用已安装的 Flask 与 psycopg，无需安装新依赖。
+
+学生端支持经历维护、能力申报与证据、兴趣、三类推荐、反馈、画像历史、成长试算和资料授权。导师维护机会与要求，查看学生授权的资料；管理员审核材料、维护目录和账户、启用新的评分策略版本。
+
+![成长路线试算](output/app/03-growth-simulation.png)
+
+图中统计能力假设提升至三级，目标课题得分由 **78.86 → 96.00**，排名由 **2 → 1**；试算不改变真实能力或正式推荐记录。
+
+[观看实际演示视频（2 分 47 秒，MP4）](output/demo/research-compass-demo.mp4) · [演示讲解与复现](docs/07-demo-guide.md)
+
+视频为真实浏览器操作与中文字幕，覆盖材料提交、审核、推荐变化、历史回看与授权撤销。成片已验证可解码，并抽查五个关键画面。
+
+远端采用用户提供的 [GitHub 仓库](https://github.com/Communisttll/python-)；项目使用独立的 `research-compass` 分支，原 `main` 分支的 Python 作业保持原有内容。课程原文的 Gitee 要求与本次指定平台的差异已记录在验收索引中。
 
 ## 实现方向
 

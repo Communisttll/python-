@@ -47,7 +47,9 @@ PostgreSQL 数据、临时文件、日志、pgAdmin 配置与桌面缓存均位�
 
 初始数据已保存 5 个画像快照、5 个推荐批次和 45 条推荐结果。验证脚本用事务回滚，因此数据库仍保留初始演示状态。
 
-后续应用演示账户为 `admin`、`student_lin`、`mentor_zhang`，统一演示密码为 `Compass2026!`。数据库保存的是 PBKDF2 密码散列；应用界面在下一阶段实现。
+应用演示账户为 `admin`、`student_lin`、`mentor_zhang`，统一演示密码为 `Compass2026!`。数据库保存的是 PBKDF2 密码散列；应用启动和使用见 [应用部署与使用](06-app-runbook.md)。
+
+另一个应用场景是将统计分析重新申报为三级并通过审核：目标课题由 **78.86 → 96.00**。成长试算用相同的三级假设也得到 96.00。该场景已在隔离测试库通过，未改动本项目的初始演示数据。
 
 ## 已通过的验证
 
@@ -71,4 +73,4 @@ PostgreSQL 数据、临时文件、日志、pgAdmin 配置与桌面缓存均位�
 
 模型字段、关系和约束的单一来源为 `models/conceptual-model.json`；关系模式及部署 SQL 由 `scripts/build-database-model.py` 生成。`scripts/build-powerdesigner.ps1` 和其 VBS 辅助脚本负责生成原生模型与导出。
 
-下一阶段实现学生、导师和管理员的交互页面及后端接口，再完成成长路线试算与完整演示。
+三类角色交互页面、后端接口、推荐解释、成长试算与画像历史已实现。应用测试记录见 `tests/validation.txt` 和 `tests/browser-validation.txt`。

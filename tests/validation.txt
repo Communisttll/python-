@@ -1,0 +1,18 @@
+pg_ctl: server is running (PID: 37460)
+D:/Program Files (x86)/PostgreSQL/bin/postgres.exe "-D" "D:/SQL/research-compass/.runtime/pgdata" "-p" "55433" "-h" "127.0.0.1"
+Project PostgreSQL: 127.0.0.1:55433 / research_compass / compass_owner
+All database files: D:\SQL\research-compass\.runtime\pgdata
+test_01_authentication_and_roles (__main__.ApplicationFlowTests.test_01_authentication_and_roles) ... ok
+test_02_evidence_review_recommendation_and_history (__main__.ApplicationFlowTests.test_02_evidence_review_recommendation_and_history) ... ok
+test_03_simulation_changes_no_real_data (__main__.ApplicationFlowTests.test_03_simulation_changes_no_real_data) ... ok
+test_04_scoped_privacy_and_immediate_revocation (__main__.ApplicationFlowTests.test_04_scoped_privacy_and_immediate_revocation) ... ok
+test_05_student_cannot_change_other_students_data (__main__.ApplicationFlowTests.test_05_student_cannot_change_other_students_data) ... ok
+test_06_opportunity_lifecycle_feedback_and_frozen_explanation (__main__.ApplicationFlowTests.test_06_opportunity_lifecycle_feedback_and_frozen_explanation) ... ok
+test_07_accounts_and_immutable_policy_versions (__main__.ApplicationFlowTests.test_07_accounts_and_immutable_policy_versions) ... ok
+
+----------------------------------------------------------------------
+Ran 7 tests in 6.602s
+
+OK
+
+Disposable test database removed; main database table counts unchanged.
