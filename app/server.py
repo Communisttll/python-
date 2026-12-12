@@ -3,6 +3,7 @@
 from datetime import date, datetime
 from decimal import Decimal
 from functools import wraps
+import base64
 import hashlib
 import hmac
 import json
@@ -128,12 +129,14 @@ def integrity_error(error):
     return jsonify(error="请检查等级、分数、日期和资料来源是否符合要求"), 400
 
 
-def authorized(*roles):
+def authorized(*roles, consistent_read=False):
     def decorate(function):
         @wraps(function)
         def wrapped(*args, **kwargs):
             with connect() as db:
                 g.db = db
+                if consistent_read:
+                    db.execute("SET TRANSACTION ISOLATION LEVEL REPEATABLE READ, READ ONLY")
                 g.user = one("SELECT account_id,login_name,display_name,role,status FROM account WHERE account_id=%s", (session.get("account_id", 0),))
                 if not g.user or g.user["status"] != "active":
                     abort(401, "请先登录")
@@ -177,6 +180,95 @@ def logout():
 @authorized()
 def me():
     return g.user
+
+
+AVATAR_DIR = ROOT / "app" / "static" / "uploads" / "avatars"
+AVATAR_EXT = ("png", "jpg", "webp")
+
+
+def image_ext(raw):
+    if raw.startswith(b"\x89PNG\r\n\x1a\n"):
+        return "png"
+    if raw.startswith(b"\xff\xd8\xff"):
+        return "jpg"
+    if raw[:4] == b"RIFF" and raw[8:12] == b"WEBP":
+        return "webp"
+    raise ValueError("仅支持 PNG、JPG 或 WebP 图片")
+
+
+def avatar_url(account_id):
+    for ext in AVATAR_EXT:
+        path = AVATAR_DIR / f"{account_id}.{ext}"
+        if path.exists():
+            return f"/static/uploads/avatars/{account_id}.{ext}?v={int(path.stat().st_mtime)}"
+    return None
+
+
+def account_payload():
+    account = one("SELECT account_id,login_name,display_name,role,status,created_at FROM account WHERE account_id=%s", (g.user["account_id"],))
+    data = dict(account)
+    data["avatar_url"] = avatar_url(account["account_id"])
+    if account["role"] == "student":
+        data["profile"] = one("SELECT student_no,major,cohort,bio FROM student WHERE student_id=%s", (g.profile_id,))
+    elif account["role"] == "mentor":
+        data["profile"] = one("SELECT staff_no,department,title,bio FROM mentor WHERE mentor_id=%s", (g.profile_id,))
+    else:
+        data["profile"] = None
+    return data
+
+
+@app.get("/api/account")
+@authorized()
+def account_info():
+    return account_payload()
+
+
+@app.put("/api/account")
+@authorized()
+def update_account():
+    data = body()
+    name = required(data, "display_name", "姓名")
+    need(len(name) <= 80, "姓名请控制在 80 个字以内")
+    g.db.execute("UPDATE account SET display_name=%s WHERE account_id=%s", (name, g.user["account_id"]))
+    if g.user["role"] == "student":
+        try:
+            cohort = int(data.get("cohort") or 0)
+        except (TypeError, ValueError):
+            raise ValueError("请填写有效的年级")
+        need(1950 <= cohort <= 2100, "年级应在 1950—2100 之间")
+        number = required(data, "student_no", "学号")
+        need(len(number) <= 32, "学号请控制在 32 个字符以内")
+        bio = str(data.get("bio", "")).strip()
+        need(len(bio) <= 300, "个人介绍请控制在 300 个字以内")
+        g.db.execute("UPDATE student SET student_no=%s,major=%s,cohort=%s,bio=%s WHERE student_id=%s",
+                     (number, required(data, "major", "专业"), cohort, bio, g.profile_id))
+    elif g.user["role"] == "mentor":
+        number = required(data, "staff_no", "教师编号")
+        need(len(number) <= 32, "教师编号请控制在 32 个字符以内")
+        bio = required(data, "bio", "研究方向介绍")
+        need(len(bio) <= 300, "研究方向介绍请控制在 300 个字以内")
+        g.db.execute("UPDATE mentor SET staff_no=%s,department=%s,title=%s,bio=%s WHERE mentor_id=%s",
+                     (number, required(data, "department", "院系或单位"), required(data, "title", "职称"), bio, g.profile_id))
+    return account_payload()
+
+
+@app.post("/api/account/avatar")
+@authorized()
+def upload_avatar():
+    data = body()
+    url = str(data.get("data_url", ""))
+    need(url.startswith("data:image/") and ";base64," in url, "请上传图片文件")
+    try:
+        raw = base64.b64decode(url.split(";base64,", 1)[1], validate=True)
+    except Exception:
+        raise ValueError("图片内容无法解析")
+    need(len(raw) <= 1_500_000, "图片请控制在 1.5MB 以内")
+    ext = image_ext(raw)
+    AVATAR_DIR.mkdir(parents=True, exist_ok=True)
+    for old in AVATAR_DIR.glob(f"{g.user['account_id']}.*"):
+        old.unlink()
+    (AVATAR_DIR / f"{g.user['account_id']}.{ext}").write_bytes(raw)
+    return {"ok": True, "avatar_url": avatar_url(g.user["account_id"])}
 
 
 def catalog():
@@ -234,7 +326,9 @@ def recommendations(student_id, run_id=None):
     run = one("SELECT r.*,p.student_id,p.version_no,p.created_at,pol.version_code FROM recommendation_run r JOIN profile_snapshot p USING(snapshot_id) JOIN recommendation_policy pol USING(policy_id) WHERE r.run_id=%s AND p.student_id=%s", (run_id, student_id))
     if not run:
         abort(404, "推荐记录不存在")
-    items = rows("""SELECT v.*,t.summary,t.status AS target_status,
+    items = rows("""SELECT v.*,COALESCE(v.explanation_data->>'summary',t.summary) AS summary,
+        t.status AS target_status,
+        t.status='published' AND (t.deadline IS NULL OR t.deadline>CURRENT_TIMESTAMP) AS available,
         (SELECT f.action FROM recommendation_feedback f WHERE f.item_id=v.item_id AND f.action<>'click' ORDER BY f.occurred_at DESC,f.feedback_id DESC LIMIT 1) AS attitude
         FROM v_ranked_recommendations v JOIN recommendation_target t USING(target_id)
         WHERE v.run_id=%s AND v.student_id=%s ORDER BY rank_no""", (run_id, student_id))
@@ -355,33 +449,46 @@ def feedback():
 
 
 @app.post("/api/student/simulate")
-@authorized("student")
+@authorized("student", consistent_read=True)
 def simulate():
     data = body()
     profile = one("SELECT * FROM v_student_portrait WHERE student_id=%s", (g.profile_id,))
     policy = one("SELECT * FROM recommendation_policy WHERE is_active")
     need(bool(policy), "请先配置启用的推荐策略")
-    hypothetical = json.loads(json.dumps(profile, default=app.json.default))
-    abilities = {item["tag_id"]: item for item in hypothetical["approved_tags"]}
-    tags = {item["tag_id"]: item for item in rows("SELECT tag_id,tag_name,tag_code FROM tag")}
+    # Controls and both rankings use one database snapshot, even during concurrent edits.
+    def score(portrait):
+        return rows("""SELECT * FROM fn_score_profile(%s,%s)
+                      ORDER BY total_score DESC, target_id""", (Jsonb(portrait), policy["policy_id"]))
+
+    baseline = score(profile)
+    submissions = rows("""SELECT tag_id,level,review_status FROM student_tag
+                          WHERE student_id=%s ORDER BY tag_id""", (g.profile_id,))
+    basis = hashlib.sha256(app.json.dumps([policy["policy_id"], baseline, submissions],
+                                         sort_keys=True).encode()).hexdigest()
+    updated = bool(data.get("basis") and data["basis"] != basis)
+    overrides = {} if updated else data.get("overrides", {})
     changed = []
-    for key, value in data.get("overrides", {}).items():
-        tag_id, level = int(key), int(value)
-        need(tag_id in tags and 0 <= level <= 5, "试算等级应为 0—5，且使用已有标签")
-        old_level = abilities.get(tag_id, {}).get("level", 0)
-        if old_level != level:
-            changed.append({"tag_id": tag_id, "tag_name": tags[tag_id]["tag_name"], "before": old_level, "after": level})
-            abilities[tag_id] = {**abilities.get(tag_id, tags[tag_id]), "level": level, "evidence": []}
-    hypothetical["approved_tags"] = list(abilities.values())
-    baseline = rows("SELECT * FROM fn_score_profile(%s,%s)", (Jsonb(profile), policy["policy_id"]))
-    projected = rows("SELECT * FROM fn_score_profile(%s,%s)", (Jsonb(hypothetical), policy["policy_id"]))
-    baseline.sort(key=lambda item: (-item["total_score"], item["target_id"]))
-    projected.sort(key=lambda item: (-item["total_score"], item["target_id"]))
-    old = {item["target_id"]: {**item, "rank": i} for i, item in enumerate(baseline, 1)}
+    projected = baseline
+    if overrides:
+        abilities = {t["tag_id"]: t for t in profile["approved_tags"]}
+        tags = {t["tag_id"]: t for t in rows("SELECT tag_id,tag_name,tag_code FROM tag")}
+        for key, value in overrides.items():
+            tag_id, level = int(key), int(value)
+            need(tag_id in tags and 0 <= level <= 5, "试算等级应为 0—5，且使用已有标签")
+            old_level = abilities.get(tag_id, {}).get("level", 0)
+            if old_level != level:
+                changed.append({"tag_id": tag_id, "tag_name": tags[tag_id]["tag_name"], "before": old_level, "after": level})
+                abilities[tag_id] = {**abilities.get(tag_id, tags[tag_id]), "level": level, "evidence": []}
+        if changed:
+            projected = score({**profile, "approved_tags": list(abilities.values())})
+
+    old = {item["target_id"]: (i, item) for i, item in enumerate(baseline, 1)}
     for rank, item in enumerate(projected, 1):
-        previous = old[item["target_id"]]
-        item.update(before_score=previous["total_score"], before_rank=previous["rank"], after_rank=rank, delta=item["total_score"]-previous["total_score"])
-    return {"items": projected, "changes": changed, "policy": policy}
+        before_rank, previous = old[item["target_id"]]
+        item.update(before_score=previous["total_score"], before_rank=before_rank, after_rank=rank,
+                    before_ability=previous["ability_score"], delta=item["total_score"]-previous["total_score"])
+    return {"items": projected, "changes": changed, "policy": policy, "basis": basis,
+            "updated": updated, "submissions": submissions}
 
 
 @app.put("/api/student/grants/<int:mentor_id>")
@@ -485,6 +592,7 @@ def save_project(project_id=None):
 
 def authorized_students():
     return rows("""SELECT gr.student_id,array_agg(gr.scope ORDER BY gr.scope) AS scopes,
+        jsonb_object_agg(gr.scope,gr.expires_at) AS expires,
         max(CASE WHEN gr.scope='profile' THEN a.display_name ELSE NULL END) AS display_name
         FROM privacy_grant gr JOIN student s USING(student_id) JOIN account a ON a.account_id=s.account_id
         WHERE gr.mentor_id=%s AND gr.revoked_at IS NULL AND (gr.expires_at IS NULL OR gr.expires_at>CURRENT_TIMESTAMP)
@@ -509,6 +617,7 @@ def mentor_student(student_id):
     if "profile" in scopes:
         profile = one("SELECT * FROM v_student_portrait WHERE student_id=%s", (student_id,))
         for tag in profile["approved_tags"]:
+            tag["evidence_count"] = len(tag.get("evidence") or [])
             tag.pop("evidence", None)
         result["profile"] = profile
     record_data = student_records(student_id)
@@ -524,6 +633,28 @@ def mentor_profile():
     return {"ok": True}
 
 
+def portrait_rows():
+    result = rows("SELECT * FROM v_student_portrait ORDER BY student_id")
+    for item in result:
+        for tag in item["approved_tags"]:
+            tag["evidence_count"] = len(tag.get("evidence") or [])
+            tag.pop("evidence", None)
+    return result
+
+
+def feedback_log(limit=60):
+    return rows("""SELECT f.feedback_id, f.action, f.reason, f.occurred_at,
+        a.display_name AS student_name, i.explanation_data->>'headline' AS headline,
+        i.explanation_data->>'target_kind' AS target_kind
+        FROM recommendation_feedback f
+        JOIN recommendation_item i ON i.item_id = f.item_id
+        JOIN recommendation_run r ON r.run_id = i.run_id
+        JOIN profile_snapshot ps ON ps.snapshot_id = r.snapshot_id
+        JOIN student s ON s.student_id = ps.student_id
+        JOIN account a ON a.account_id = s.account_id
+        ORDER BY f.occurred_at DESC, f.feedback_id DESC LIMIT %s""", (limit,))
+
+
 @app.get("/api/admin/workspace")
 @authorized("admin")
 def admin_workspace():
@@ -532,6 +663,8 @@ def admin_workspace():
         "counts": one("SELECT (SELECT count(*) FROM student) AS students,(SELECT count(*) FROM mentor) AS mentors,(SELECT count(*) FROM student_tag WHERE review_status='pending') AS pending,(SELECT count(*) FROM recommendation_run) AS runs,(SELECT count(*) FROM recommendation_feedback WHERE action='click') AS clicks"),
         "policies": rows("SELECT * FROM recommendation_policy ORDER BY policy_id DESC"),
         "accounts": rows("SELECT a.account_id,a.login_name,a.display_name,a.role,a.status,s.student_no,m.staff_no FROM account a LEFT JOIN student s USING(account_id) LEFT JOIN mentor m USING(account_id) ORDER BY a.account_id"),
+        "portraits": portrait_rows(),
+        "feedback": feedback_log(),
     }
 
 

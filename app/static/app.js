@@ -6,7 +6,22 @@ const esc = value => String(value ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;",
 const num = value => Number(value || 0).toFixed(2);
 const dateText = value => value ? new Date(value).toLocaleString("zh-CN", {hour12:false}) : "长期有效";
 const dateInput = value => value ? String(value).slice(0, 10) : "";
-const S = {user:null, data:null, page:"overview", recordKind:"course", reviewStatus:"pending", recKind:"all", search:"", historical:null, snapshot:null, planTarget:201, overrides:{}, simulation:null};
+const S = {user:null, data:null, page:"overview", recordKind:"course", reviewStatus:"pending", recKind:"all", search:"", historical:null, snapshot:null, planTarget:null, overrides:{}, simulation:null, feedbackKind:"all"};
+let planRevision=0, planTimer;
+let campusRequested=false;
+
+function loadCampus() {
+  if (campusRequested) return;
+  // 先绘制工作台，独立校园预览仍按原方式加载。
+  requestAnimationFrame(()=>requestAnimationFrame(()=>{
+    if (campusRequested || !S.user || $("#app-shell").classList.contains("hidden")) return;
+    campusRequested=true;
+    import("/static/campus3d.js").catch(()=>{
+      document.documentElement.classList.add("campus-fallback");
+      campusRequested=false;
+    });
+  }));
+}
 const roleNames = {student:"学生工作台", mentor:"导师工作台", admin:"学业中心"};
 const kindNames = {mentor:"导师招募", project:"科研课题", competition:"竞赛机会"};
 const recordNames = {course:"课程经历", competition:"竞赛经历", research:"科研经历"};
@@ -26,7 +41,9 @@ const icons = {
   reviews:'<path d="M8 4H5v17h14V4h-3M9 2h6v5H9zM8 14l3 3 5-6"/>',
   catalog:'<path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z"/>',
   policies:'<path d="M4 6h16M4 12h16M4 18h16"/><circle cx="8" cy="6" r="2"/><circle cx="16" cy="12" r="2"/><circle cx="10" cy="18" r="2"/>',
-  accounts:'<circle cx="9" cy="7" r="4"/><path d="M2 21v-3a7 7 0 0 1 14 0v3M18 4a4 4 0 0 1 0 7M19 15a6 6 0 0 1 3 6"/>'
+  accounts:'<circle cx="9" cy="7" r="4"/><path d="M2 21v-3a7 7 0 0 1 14 0v3M18 4a4 4 0 0 1 0 7M19 15a6 6 0 0 1 3 6"/>',
+  portraits:'<circle cx="8" cy="7" r="3.5"/><path d="M2 21v-1.5a6 6 0 0 1 12 0V21"/><path d="M17 21v-6M20.5 21V9"/>',
+  feedback:'<path d="M4 5h16v11H9l-5 4z"/><path d="M8 9h8M8 12h5"/>'
 };
 const icon = key => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${icons[key] || icons.project}</svg>`;
 const button = (label, action, id = "", type = "primary") => `<button type="button" class="button ${type}" data-action="${action}" data-id="${esc(id)}">${label}</button>`;
@@ -67,6 +84,7 @@ function toast(message, error = false) {
 
 function showLogin() {
   S.user = null; S.data = null;
+  resetPlan(); S.planTarget=null; S.historical=null;
   clearTimeout(toastTimer); $("#toast").classList.add("hidden");
   $("#app-shell").classList.add("hidden");
   $("#login-screen").classList.remove("hidden");
@@ -76,14 +94,15 @@ function showLogin() {
 async function login(loginName, password) {
   $("#login-error").textContent = "";
   const result = await api("/login", "POST", {login_name:loginName, password});
-  S.user = result.user; S.page = "overview"; S.historical = null; S.simulation = null; S.overrides = {}; S.snapshot = null;
+  S.user=result.user; S.page="overview"; S.historical=null; S.snapshot=null;
+  S.planTarget=null; S.search=""; S.recKind="all"; resetPlan();
   await refresh();
 }
 
 const navigation = {
   student:[["overview","成长概览"],["records","我的经历"],["tags","能力与兴趣"],["recommendations","为我推荐"],["plan","成长路线试算"],["history","画像历史"],["grants","隐私授权"]],
   mentor:[["overview","工作概览"],["targets","我的机会"],["students","授权学生"],["mentor-profile","导师资料"]],
-  admin:[["overview","管理概览"],["reviews","材料审核"],["catalog","标签与目录"],["targets","机会管理"],["policies","推荐策略"],["accounts","账户管理"]]
+  admin:[["overview","管理概览"],["reviews","材料审核"],["catalog","标签与目录"],["portraits","画像宽表"],["targets","机会管理"],["policies","推荐策略"],["feedback","反馈日志"],["accounts","账户管理"]]
 };
 
 async function refresh() {
@@ -93,43 +112,126 @@ async function refresh() {
   $("#role-label").textContent = roleNames[S.user.role];
   $("#user-name").textContent = S.user.display_name;
   $("#user-avatar").textContent = S.user.display_name.slice(-2);
-  render();
+  if (S.page==="plan") await loadPlan();
+  else render();
+  loadCampus();
 }
 
-function navigate(page) {
-  S.page = page;
-  render();
-  window.scrollTo({top:0,behavior:"instant"});
+function navigate(page, source=null) {
+  const user=S.user;
+  const swap = () => {
+    if (!user || S.user!==user) return;
+    if (S.page==="plan") resetPlan();
+    S.page=page;
+    if (page==="plan") loadPlan(source);
+    else render();
+    window.scrollTo({top:0,behavior:"instant"});
+  };
+  // 装饰层提供页面切换过渡（旧页淡出 → 新页淡入）；没有装饰层或已关闭动效时立即切换。
+  if (typeof window.compassPageTransition === "function") window.compassPageTransition(swap);
+  else swap();
 }
 
 function render() {
   if (!S.data) return;
   const nav = navigation[S.user.role];
-  $("#navigation").innerHTML = nav.map(([key,title])=>`<button class="nav-item ${S.page === key ? "active" : ""}" data-nav="${key}" title="${title}">${icon(key === "students" || key === "mentor-profile" ? "mentor" : key === "targets" ? "recommendations" : key)}<span>${title}</span>${key === "reviews" && S.data.counts?.pending ? `<span class="nav-count">${S.data.counts.pending}</span>` : ""}</button>`).join("");
+  $("#navigation").innerHTML = nav.map(([key,title])=>`<button class="nav-item ${S.page === key ? "active" : ""}" data-nav="${key}" title="${title}" aria-label="${title}">${icon(key === "students" || key === "mentor-profile" ? "mentor" : key === "targets" ? "recommendations" : key)}<span>${title}</span>${key === "reviews" && S.data.counts?.pending ? `<span class="nav-count">${S.data.counts.pending}</span>` : ""}</button>`).join("");
   $("#breadcrumb").textContent = nav.find(([key])=>key === S.page)?.[1] || "工作台";
-  const pages = S.user.role === "student" ? {overview:studentOverview,records:recordsPage,tags:tagsPage,recommendations:recommendationsPage,plan:planPage,history:historyPage,grants:grantsPage} : S.user.role === "mentor" ? {overview:mentorOverview,targets:targetsPage,students:studentsPage,"mentor-profile":mentorProfilePage} : {overview:adminOverview,reviews:reviewsPage,catalog:catalogPage,targets:targetsPage,policies:policiesPage,accounts:accountsPage};
+  const pages = S.user.role === "student" ? {overview:studentOverview,records:recordsPage,tags:tagsPage,recommendations:recommendationsPage,plan:planPage,history:historyPage,grants:grantsPage} : S.user.role === "mentor" ? {overview:mentorOverview,targets:targetsPage,students:studentsPage,"mentor-profile":mentorProfilePage} : {overview:adminOverview,reviews:reviewsPage,catalog:catalogPage,portraits:portraitsPage,targets:targetsPage,policies:policiesPage,feedback:feedbackPage,accounts:accountsPage};
+  $("#content").dataset.page=S.page;
   $("#content").innerHTML = (pages[S.page] || pages.overview)();
+  const comparison=$("#run-comparison");
+  if (comparison) comparison.addEventListener("toggle",()=>{if(comparison.open) compareRuns(comparison)});
 }
 
-function radar(profile) {
-  const categories = [["course","课程基础"],["skill","专业技能"],["competition","竞赛实践"],["research","科研素养"]];
-  const values = categories.map(([code])=>{
-    const tags = (profile.approved_tags || []).filter(t=>t.category === code);
-    return tags.length ? tags.reduce((sum,t)=>sum+t.level,0)/tags.length : 0;
-  });
-  const point = (i, radius) => [155+Math.sin(i*Math.PI/2)*radius,110-Math.cos(i*Math.PI/2)*radius];
-  const polygon = radius => categories.map((_,i)=>point(i,radius).join(",")).join(" ");
-  return `<svg class="radar" viewBox="0 0 310 235" role="img" aria-label="四类已审核能力的平均等级，最高五级">${[1,2,3,4,5].map(v=>`<polygon points="${polygon(v*16)}" fill="${v%2 ? "#f7f9f4" : "none"}" stroke="#e6ece1"/>`).reverse().join("")}${categories.map((_,i)=>`<line x1="155" y1="110" x2="${point(i,80)[0]}" y2="${point(i,80)[1]}" stroke="#e1e9dd"/>`).join("")}<polygon points="${values.map((v,i)=>point(i,v*16).join(",")).join(" ")}" fill="#5c9c8430" stroke="#438d77" stroke-width="1.8"/>${values.map((v,i)=>`<circle cx="${point(i,v*16)[0]}" cy="${point(i,v*16)[1]}" r="3" fill="#438d77"/>`).join("")}${categories.map(([,name],i)=>`<text x="${point(i,i%2 ? 112 : 99)[0]}" y="${point(i,99)[1]+4}" text-anchor="middle">${name} ${values[i].toFixed(1)}</text>`).join("")}</svg><div class="legend"><i></i>已审核标签的类内平均等级 / 5</div>`;
+// 画像八个维度：前四项是能力（已审核标签的类内平均等级），后四项是投入（证据、经历、兴趣与覆盖度），统一以 5 分封顶。
+function radarAxes(profile, snapshot=false) {
+  const tags = profile.approved_tags || [];
+  const average = (list, pick) => list.length ? list.reduce((sum,item)=>sum+Number(pick(item) || 0),0)/list.length : 0;
+  const inCategory = code => average(tags.filter(tag=>tag.category === code), tag=>tag.level);
+  const evidenceOf = tag => Array.isArray(tag.evidence) ? tag.evidence.length : Number(tag.evidence_count || 0);
+  const records = Number(profile.course_count || 0) + Number(profile.competition_count || 0) + Number(profile.research_count || 0);
+  const library = snapshot ? profile.catalog_size : S.data.catalog.tags.length;
+  return [
+    {key:"course", name:"课程基础", group:"ability", value:inCategory("course")},
+    {key:"skill", name:"专业技能", group:"ability", value:inCategory("skill")},
+    {key:"competition", name:"竞赛实践", group:"ability", value:inCategory("competition")},
+    {key:"research", name:"科研素养", group:"ability", value:inCategory("research")},
+    {key:"evidence", name:"证据厚度", group:"input", value:tags.length ? Math.min(5, average(tags, evidenceOf) * 2.5) : 0},
+    {key:"records", name:"经历积累", group:"input", value:Math.min(5, records)},
+    {key:"interest", name:"兴趣热度", group:"input", value:average(profile.interests || [], item=>item.priority)},
+    {key:"breadth", name:"能力广度", group:"input", value:library ? Math.min(5, tags.length / library * 5) : null}
+  ];
+}
+
+function radar(profile, large = false) {
+  const axes = radarAxes(profile,large), count = axes.length, radius = 170;
+  // 缺失的历史广度留空，避免其他七个轴在不同版本之间旋转。
+  const shapeTag=axes.some(axis=>axis.value==null) ? "polyline" : "polygon";
+  const axisLabel=axis=>axis.value==null ? "—" : axis.value.toFixed(1);
+  const angle = i => i * 2 * Math.PI / count - Math.PI / 2;
+  const at = (i, r) => [Math.cos(angle(i)) * r, Math.sin(angle(i)) * r];
+  const ring = r => axes.map((_,i)=>at(i,r).map(v=>v.toFixed(1)).join(",")).join(" ");
+  const vertex = (axis,i) => at(i, axis.value / 5 * radius).map(v=>v.toFixed(1));
+  const rings = [5,4,3,2,1].map(v=>`<polygon class="radar-ring${v % 2 ? " odd" : ""}" points="${ring(v * radius / 5)}"/>`).join("");
+  const spokes = axes.map((_,i)=>{ const [x,y] = at(i, radius); return `<line class="radar-spoke" x1="0" y1="0" x2="${x.toFixed(1)}" y2="${y.toFixed(1)}"/>`; }).join("");
+  const shape = axes.map((axis,i)=>axis.value==null ? "" : vertex(axis,i).join(",")).join(" ");
+  const dots = axes.map((axis,i)=>{ if (axis.value==null) return ""; const [x,y] = vertex(axis,i); return `<circle class="radar-dot ${axis.group}" cx="${x}" cy="${y}" r="${large ? 4.4 : 3.8}"/>`; }).join("");
+  const labels = axes.map((axis,i)=>{
+    const [x,y] = at(i, radius + 26), cos = Math.cos(angle(i)), sin = Math.sin(angle(i));
+    const anchor = Math.abs(cos) < 0.25 ? "middle" : cos > 0 ? "start" : "end";
+    const dy = sin < -0.25 ? -4 : sin > 0.25 ? 13 : 4;
+    return `<text class="radar-label ${axis.group}" x="${x.toFixed(1)}" y="${(y + dy).toFixed(1)}" text-anchor="${anchor}">${axis.name}<tspan class="radar-value ${axis.group}" dx="5">${axisLabel(axis)}</tspan></text>`;
+  }).join("");
+  const note = large ? `<p class="hint radar-note">能力维度取该类已审核标签的平均等级；证据厚度 = 平均每项能力的证据份数 × 2.5；经历积累 = 课程、竞赛与科研记录数；兴趣热度 = 兴趣优先级平均；${profile.catalog_size ? `能力广度按当时的 ${profile.approved_tags.length} / ${profile.catalog_size} 项换算。` : `已审核 ${profile.approved_tags.length} 项。该版未保存标签库大小，能力广度留空。`}画像用于概览，推荐按机会要求逐项计算。</p>` : "";
+  return `<svg class="radar${large ? " large" : ""}" viewBox="-300 -225 600 450" role="img" aria-label="${count} 个画像维度的得分，满分五分">${rings}${spokes}<${shapeTag} class="radar-shape" points="${shape}"/>${dots}${labels}</svg><div class="legend"><span><i class="ability"></i>能力维度 · 类内已审核标签平均等级</span><span><i class="input"></i>投入维度 · 证据、经历、兴趣与覆盖度</span></div><ul class="radar-values">${axes.map(axis=>`<li class="${axis.group}"><span>${axis.name}</span><b>${axisLabel(axis)}</b></li>`).join("")}</ul>${note}`;
+}
+
+function scoreParts(item) {
+  const e = item.explanation_data;
+  return {ability: Number(item.ability_score || 0) * Number(e.ability_weight || 0), interest: Number(item.interest_score || 0) * Number(e.interest_weight || 0)};
+}
+
+function scoreBar(item) {
+  const {ability, interest} = scoreParts(item);
+  return `<div class="score-bar" role="img" aria-label="能力贡献 ${num(ability)}，兴趣贡献 ${num(interest)}"><i class="ability" style="width:${num(ability)}%"></i><i class="interest" style="width:${num(interest)}%"></i></div><div class="score-legend"><span>能力贡献 <b>${num(ability)}</b></span><span>兴趣贡献 <b>${num(interest)}</b></span></div>`;
+}
+
+function scoreCompose(item) {
+  const e = item.explanation_data, {ability, interest} = scoreParts(item);
+  return `<div class="compose"><div class="compose-bar" role="img" aria-label="总分由能力与兴趣两部分构成"><i class="ability" style="width:${num(ability)}%"></i><i class="interest" style="width:${num(interest)}%"></i></div><div class="compose-legend"><span><i class="ability"></i>能力贡献 ${num(ability)}（能力分 ${num(item.ability_score)} × ${Math.round(e.ability_weight*100)}%）</span><span><i class="interest"></i>兴趣贡献 ${num(interest)}（兴趣分 ${num(item.interest_score)} × ${Math.round(e.interest_weight*100)}%）</span></div><p class="hint">总分 ${num(item.total_score)} = 能力分 × 能力权重 + 兴趣分 × 兴趣权重。能力分按每项要求的重要性加权，已达标部分按满额计算；兴趣分按你的兴趣优先级加权。</p></div>`;
 }
 
 function recCard(item) {
   const e = item.explanation_data, gaps = e.requirements.filter(r=>r.gap>0);
-  return `<article class="card rec-card"><div class="rec-top"><span class="kind-icon ${e.target_kind}">${icon(e.target_kind)}</span><span class="score">${num(item.total_score)}<small>MATCH SCORE</small></span></div><h3>${esc(e.headline)}</h3><p>${gaps.length ? `还可补齐：${gaps.map(r=>esc(r.tag_name)).join("、")}。` : "已审核能力满足全部标签要求，可进一步了解参与方向。"}</p><div class="chip-row">${e.requirements.slice(0,3).map(r=>`<span class="chip">${esc(r.tag_name)} ${r.student_level}/${r.required_level}</span>`).join("")}</div><div class="rec-footer"><span class="type-label">${kindNames[e.target_kind]} · 第 ${item.rank_no} 名${item.attitude === "interested" ? " · 已感兴趣" : ""}</span>${textButton("查看推荐依据 →","rec-detail",item.item_id)}</div></article>`;
+  return `<article class="card rec-card" data-target="${item.target_id}" data-kind="${e.target_kind}"><div class="rec-top"><span class="kind-icon ${e.target_kind}">${icon(e.target_kind)}</span><span class="score">${num(item.total_score)}<small>MATCH SCORE</small></span></div><h3>${esc(e.headline)}</h3><p>${gaps.length ? `还可补齐 · ${gaps.map(r=>esc(r.tag_name)).join("、")}。` : "已审核能力满足全部标签要求，可进一步了解参与方向。"}</p>${scoreBar(item)}<div class="chip-row">${[...e.requirements].sort((a,b)=>Number(b.gap>0)-Number(a.gap>0)).slice(0,3).map(r=>`<span class="chip">${esc(r.tag_name)} ${r.student_level}/${r.required_level}</span>`).join("")}</div><div class="rec-footer"><span class="type-label">${kindNames[e.target_kind]} · 第 ${item.rank_no} 名${item.attitude === "interested" ? " · 已感兴趣" : ""}</span>${textButton("查看推荐依据 →","rec-detail",item.item_id)}</div></article>`;
+}
+
+function focusStrip() {
+  const {recommendations:rec,portrait:p,tags}=S.data;
+  const items=rec.items.filter(i=>i.available);
+  const target=planCandidate(items);
+  if (!target) {
+    const start=p.course_count+p.competition_count+p.research_count===0;
+    return `<div class="card quick-links focus-strip"><strong>${start?"先记录一段课程或实践经历":"准备好后，生成一份正式推荐"}</strong>${start?navButton("添加经历 →","records"):button("生成正式推荐","generate","","soft small")}</div>`;
+  }
+  const e=target.explanation_data, gap=e.requirements.find(r=>r.gap>0);
+  const submission=gap && tags.find(t=>t.tag_id===gap.tag_id);
+  const next=gap ? `${esc(gap.tag_name)}要求 ${gap.required_level} 级`+
+    (submission?.review_status==="pending" ? ` · 已申报 ${submission.level} 级，待审核` :
+     submission?.review_status==="approved" && submission.level>=gap.required_level ? " · 已通过，请刷新推荐" :
+     gap.student_level ? ` · 当时已审核 ${gap.student_level} 级`:" · 当时未计分") : "本次推荐的能力要求均已满足";
+  return `<div class="card quick-links focus-strip">
+    <div class="focus-title"><small>画像 V${rec.run.version_no} · ${S.planTarget===target.target_id?"试算目标":gap?"可提升的机会":"推荐机会"} · 第 ${target.rank_no} 名</small>
+    <h3>${esc(e.headline)}</h3></div><strong class="focus-score">${num(target.total_score)}</strong>
+    <div class="focus-gap">${next}</div>
+    <div class="actions">${textButton("查看依据","rec-detail",target.item_id)}
+    <button class="quick-link" type="button" data-action="plan-from-rec" data-id="${target.target_id}">试算成长路线 <span>→</span></button></div></div>`;
 }
 
 function studentOverview() {
   const d = S.data, p = d.portrait, pending = d.tags.filter(t=>t.review_status === "pending").length;
-  return heading("成长概览", `${p.major} · ${p.cohort} 级`,textButton("更新个人介绍","student-bio")) + `<div class="card hero"><div><span class="eyebrow">MAKE YOUR NEXT MOVE</span><h1>${esc(p.display_name)}，让每一份积累<br>成为下一次机会的起点。</h1><p>${esc(p.bio || "从完善经历开始，建立有证据的能力画像。")}</p>${button("探索适合我的机会 →","go-recommendations","","primary")}</div><span class="hero-glyph" aria-hidden="true">✦</span></div><div class="metrics">${metric("已审核能力",p.approved_tags.length,"项","tags")}${metric("已记录经历",Number(p.course_count)+Number(p.competition_count)+Number(p.research_count),"份","records")}${metric("为你匹配的机会",d.recommendations.items.length,"个","recommendations")}</div><div class="grid-2"><section class="card"><div class="section-head"><div><h3>我的能力画像</h3><p>材料审核后，能力进入画像与推荐。</p></div>${navButton("管理能力 →","tags")}</div>${radar(p)}</section><section class="card"><div class="section-head"><div><h3>下一步，从这里开始</h3><p>让成长有方向，让准备有依据。</p></div></div><div class="next-step"><span class="eyebrow">01 / EVIDENCE</span><h4>${pending ? `${pending} 项能力材料等待审核` : "补充一份有说服力的证据"}</h4><p>课程成果、竞赛经历或科研贡献，都能支撑你的能力标签。</p>${navButton("查看材料与审核进度 →","tags")}</div><div class="next-step"><span class="eyebrow">02 / POSSIBILITIES</span><h4>如果补齐能力，会有哪些新机会？</h4><p>调整假设能力等级，比较得分和排名变化，再决定下一步准备。</p>${navButton("试算我的成长路线 →","plan")}</div></section></div><section class="overview-recs"><div class="section-head"><div><h3>值得关注的机会</h3><p>基于你的已审核能力与兴趣方向</p></div>${navButton("查看全部 →","recommendations")}</div><div class="rec-grid">${d.recommendations.items.slice(0,3).map(recCard).join("") || empty("还没有推荐，先完善画像并生成推荐。")}</div></section>`;
+  return heading("成长概览", `${p.major} · ${p.cohort} 级`,textButton("更新个人介绍","student-bio")) + `<div class="card hero"><div><span class="eyebrow">MAKE YOUR NEXT MOVE</span><h1>${esc(p.display_name)}，让每一份积累<br>成为下一次机会的起点。</h1><p>${esc(p.bio || "从完善经历开始，建立有证据的能力画像。")}</p>${button("探索适合我的机会 →","go-recommendations","","primary")}</div><span class="hero-glyph" aria-hidden="true">✦</span></div>${focusStrip()}<div class="metrics">${metric("已审核能力",p.approved_tags.length,"项","tags")}${metric("已记录经历",Number(p.course_count)+Number(p.competition_count)+Number(p.research_count),"份","records")}${metric("匹配机会",d.recommendations.items.length,"个","recommendations")}</div><div class="grid-2"><section class="card"><div class="section-head"><div><h3>我的能力画像</h3><p>材料审核后，能力进入画像与推荐。</p></div>${navButton("管理能力 →","tags")}</div>${radar(p)}</section><section class="card"><div class="section-head"><div><h3>下一步，从这里开始</h3><p>让成长有方向，让准备有依据。</p></div></div><div class="next-step"><span class="eyebrow">01 / EVIDENCE</span><h4>${pending ? `${pending} 项能力材料等待审核` : "补充一份有说服力的证据"}</h4><p>课程成果、竞赛经历或科研贡献，都能支撑你的能力标签。</p>${navButton("查看材料与审核进度 →","tags")}</div><div class="next-step"><span class="eyebrow">02 / POSSIBILITIES</span><h4>如果补齐能力，会有哪些新机会？</h4><p>调整假设能力等级，比较得分和排名变化，再决定下一步准备。</p>${navButton("试算我的成长路线 →","plan")}</div></section></div><section class="overview-recs"><div class="section-head"><div><h3>值得关注的机会</h3><p>基于你的已审核能力与兴趣方向</p></div>${navButton("查看全部 →","recommendations")}</div><div class="rec-grid">${d.recommendations.items.slice(0,3).map(recCard).join("") || empty("还没有推荐，先完善画像并生成推荐。")}</div></section>`;
 }
 
 function recordsTable(kind, records, editable = false) {
@@ -153,15 +255,237 @@ function recommendationsPage() {
   return heading("为我推荐","每一个分数，都能找到对应的能力、兴趣与差距。",button("兴趣设置","interests","","soft")+button("刷新正式推荐 ↻","generate")) + (S.historical ? `<div class="banner">正在查看画像 V${rec.run.version_no} 的历史推荐。${textButton("返回最新推荐","latest-recs")}</div>` : "") + `<div class="toolbar"><div class="tabs">${[["all","全部机会"],...Object.entries(kindNames)].map(([key,name])=>`<button class="tab-button ${S.recKind===key ? "active" : ""}" data-action="rec-tab" data-id="${key}">${name}</button>`).join("")}</div><input class="search" id="rec-search" aria-label="搜索机会" placeholder="搜索机会名称…" value="${esc(S.search)}"></div>${rec.run ? `<p class="saved-time">画像 V${rec.run.version_no} · 策略 ${esc(rec.run.version_code)} · ${dateText(rec.run.created_at)} · 分数保留生成时的依据</p><br>` : ""}<div class="rec-grid">${items.map(recCard).join("") || empty("暂无符合条件的推荐")}</div>`;
 }
 
+function planCandidate(items) {
+  return items.find(item=>item.target_id === S.planTarget) ||
+    items.find(item=>item.explanation_data.requirements.some(r=>r.gap>0)) || items[0];
+}
+
+function planItem() {
+  return S.planBase?.items.find(item=>item.target_id===S.planTarget);
+}
+
+function conditions(item) {
+  const e = item.explanation_data;
+  return JSON.stringify([e.headline, e.policy_version, e.requirements.map(r=>[r.tag_id,r.required_level,r.importance])]);
+}
+
+function resetPlan() {
+  planRevision++;
+  clearTimeout(planTimer);
+  S.planBase=null;
+  S.overrides={};
+  S.simulation=null;
+  S.planNotice="";
+}
+
+async function loadPlan(source) {
+  resetPlan();
+  const revision=planRevision;
+  render();
+  try {
+    const result=await api("/student/simulate","POST",{});
+    if (revision!==planRevision) return;
+    S.planBase=result;
+    const target=source ? result.items.find(i=>i.target_id===source.target_id) : planCandidate(result.items);
+    S.planTarget=target?.target_id ?? null;
+    if (source && !target) {
+      S.planNotice=`“${source.explanation_data.headline}”已关闭、已截止或暂未发布，请重新选择机会。`;
+    } else if (source && conditions(source)!==conditions(target)) {
+      S.planNotice="目标或策略已更新。请核对当前要求后再试算。";
+    } else if (source) {
+      for (const r of target.explanation_data.requirements) if (r.gap>0) S.overrides[r.tag_id]=r.required_level;
+    }
+    render();
+    if (target && !S.planNotice && Object.keys(S.overrides).length) await runPlan();
+  } catch(error) {
+    if (revision!==planRevision) return;
+    S.planNotice=error.message;
+    render();
+  }
+}
+
+async function runPlan(scroll=false) {
+  clearTimeout(planTimer);
+  const revision=++planRevision;
+  const target=planItem(), panel=$("#plan-result");
+  if (!target || !panel) return;
+  panel.setAttribute("aria-busy","true");
+  $("#plan-status").textContent="试算中…";
+  $("#plan-mobile-score").textContent="试算中…";
+  try {
+    const trial=await api("/student/simulate","POST",{overrides:S.overrides,basis:S.planBase.basis});
+    if (revision!==planRevision) return;
+    if (trial.updated) {
+      S.planBase=trial;
+      S.overrides={};
+      S.simulation=null;
+      S.planNotice=planItem() ? "画像、策略或机会已更新，已清除旧假设。请按当前要求重新试算。" :
+        `“${target.explanation_data.headline}”已关闭、已截止或暂未发布，请重新选择机会。`;
+      if (!planItem()) S.planTarget=null;
+      render();
+      $(".plan-notice").scrollIntoView({block:"nearest"});
+      return;
+    }
+    S.simulation=trial;
+    $(".plan-notice")?.remove();
+    S.planNotice="";
+    const expanded=$(".score-notes",panel)?.open;
+    panel.innerHTML=planResult(target);
+    if (expanded) $(".score-notes",panel).open=true;
+    const next=trial.items.find(i=>i.target_id===target.target_id);
+    $("#plan-mobile-score").textContent=scoreSummary(target,next);
+    if (scroll && matchMedia("(max-width:800px)").matches) panel.scrollIntoView({block:"start"});
+  } catch(error) {
+    if (revision===planRevision) {
+      S.simulation=null;
+      panel.innerHTML=planResult(target);
+      $("#plan-status").textContent="试算失败，当前仅显示基准分";
+      $("#plan-mobile-score").textContent="试算失败，请重试";
+      toast(error.message,true);
+    }
+  } finally {
+    if (revision===planRevision) panel.removeAttribute("aria-busy");
+  }
+}
+
+function setAssumption(tagId,value,immediate) {
+  const target=planItem(), r=target.explanation_data.requirements.find(row=>row.tag_id===tagId);
+  const skill=$(`#plan-row-${tagId}`);
+  if (value===r.student_level) delete S.overrides[tagId];
+  else S.overrides[tagId]=value;
+  $(`#plan-${tagId}`).value=value;
+  $(".slider-value",skill).textContent=`${value} / 5`;
+  for(const b of $$("[data-level]",skill)) b.setAttribute("aria-pressed",String(Number(b.dataset.level)===value));
+  $(".plan-hint",skill).textContent=levelHint(r,value);
+  clearTimeout(planTimer);
+  planRevision++;
+  $("#plan-status").textContent="试算中…";
+  $("#plan-mobile-score").textContent="试算中…";
+  $("#plan-result").setAttribute("aria-busy","true");
+  if (immediate) runPlan();
+  else planTimer=setTimeout(()=>runPlan(),170);
+}
+
+function levelHint(r,value) {
+  if (!value) return "0 表示这项能力暂不计分。";
+  if (value<r.required_level) return `还差 ${r.required_level-value} 级达标。`;
+  if (value===r.required_level) return "刚好达标，这项能力对该机会的贡献已满。";
+  return `已超过 ${r.required_level} 级要求，继续提升不会给该机会加分。`;
+}
+
+function planControl(r,primary) {
+  const value=S.overrides[r.tag_id] ?? r.student_level;
+  const submitted=S.planBase.submissions.find(t=>t.tag_id===r.tag_id);
+  const state=r.student_level ? `已审核 ${r.student_level} 级` : submitted ? `申报 ${submitted.level} 级${statusNames[submitted.review_status]}，暂未计分` : "暂无已审核记录";
+  const choices=primary ? `<div class="level-choices" role="group" aria-label="${esc(r.tag_name)}假设等级">${[0,1,2,3,4,5].map(n=>`<button type="button" data-action="plan-level" data-id="${r.tag_id}" data-level="${n}" aria-label="假设${esc(r.tag_name)} ${n} 级" aria-pressed="${value===n}">${n}</button>`).join("")}</div>` : "";
+  return `<div class="plan-skill" id="plan-row-${r.tag_id}">
+    <label for="plan-${r.tag_id}">${esc(r.tag_name)}<span class="slider-value">${value} / 5</span></label>
+    <p>${esc(state)} · <span>要求 ${r.required_level} 级</span> · <span>重要性 ${r.importance}</span></p>
+    ${choices}<input id="plan-${r.tag_id}" type="range" min="0" max="5" value="${value}" data-plan-tag="${r.tag_id}" aria-label="假设${esc(r.tag_name)}等级">
+    <p class="plan-hint">${levelHint(r,value)}</p>${primary?`<output id="plan-mobile-score">${scoreSummary(planItem(),planItem())}</output>`:""}</div>`;
+}
+
+function scoreSummary(base,trial) {
+  return `${num(base.total_score)} → ${num(trial.total_score)} 分 · 第 ${trial.after_rank} 名`;
+}
+
+function planResult(target) {
+  const trial=S.simulation, projected=trial?.items.find(i=>i.target_id===target.target_id) || target;
+  const e=target.explanation_data;
+  const changes=trial?.changes || [];
+  const other=trial?.items.filter(i=>i.target_id!==target.target_id)
+    .sort((a,b)=>Math.abs(b.delta)-Math.abs(a.delta)).slice(0,4) || [];
+  const extra=other.length && changes.length ? `<div class="card section-space"><h4>其他机会的变化</h4>${other.map(i=>`<div class="compare-item"><div class="row"><span>${esc(i.explanation_data.headline)}</span><strong>${num(i.before_score)} → ${num(i.total_score)}</strong></div><div class="compare-bars"><i style="width:${i.total_score}%"></i><i class="before" style="width:${i.before_score}%;height:2px"></i></div><p class="hint">排名 ${i.before_rank} → ${i.after_rank}</p></div>`).join("")}</div>` : "";
+  return `<div class="card">
+    <div class="section-head"><div><span class="eyebrow">YOUR GROWTH SCENARIO</span><h3>${esc(e.headline)}</h3></div>
+      <span class="badge amber" id="plan-status">${changes.length?"假设结果":"当前基准"}</span></div>
+    <div class="score-comparison"><div><small>当前画像</small><strong>${num(target.total_score)}</strong></div>
+      <span class="compare-arrow">→</span><div class="after"><small>假设调整后</small><strong>${num(projected.total_score)}</strong></div></div>
+    <div class="improvement"><span>得分变化 ${projected.delta>0?"+":""}${num(projected.delta)}</span><span>机会排名 ${target.before_rank} → ${projected.after_rank}</span></div>
+    ${changes.map(c=>`<div class="diff-row"><span>${esc(c.tag_name)}</span><strong>${c.before} → ${c.after} 级</strong></div>`).join("")}
+    <details class="score-notes"><summary>查看分数依据</summary>
+      <div class="diff-row"><span>能力贡献 · ${num(e.ability_weight*100).replace(".00","")}%</span><strong>${num(scoreParts(target).ability)} → ${num(scoreParts(projected).ability)}</strong></div>
+      <div class="diff-row"><span>兴趣贡献 · ${num(e.interest_weight*100).replace(".00","")}%</span><strong>${num(scoreParts(target).interest)} → ${num(scoreParts(projected).interest)}</strong></div>
+      <p class="hint">每项能力按达到要求的比例和重要性计分，超过要求后仍按满额计。试算保留当前兴趣。</p>
+    </details><p class="hint">策略 ${esc(e.policy_version)} · 在你的 ${S.planBase.items.length} 个有效机会中排序，分数不代表录取概率。</p>
+    ${navButton("查看材料与审核进度 →","tags")}</div>${extra}`;
+}
+
 function planPage() {
-  const candidates = S.data.recommendations.items.filter(i=>i.target_status === "published");
-  let selected = candidates.find(i=>i.target_id===Number(S.planTarget)) || candidates[0];
-  if (!selected) return heading("成长路线试算","从能力差距出发，看看下一步的可能。")+empty("先生成一次推荐，再选择希望了解的机会。");
-  S.planTarget = selected.target_id;
-  const skills = selected.explanation_data.requirements;
-  const approved = Object.fromEntries(S.data.portrait.approved_tags.map(t=>[t.tag_id,t.level]));
-  const projected = S.simulation?.items.find(i=>i.target_id === S.planTarget);
-  return heading("成长路线试算","先看清提升的价值，再安排自己的准备。",navButton("回到真实能力材料 →","tags")) + `<div class="banner">假设试算 · 使用当前已审核画像、已发布机会与启用策略。调整等级不会提交审核或更新真实能力。</div><div class="planner-grid"><section class="card planner-side"><div class="section-head"><div><h3>我想争取这个机会</h3><p>选择目标，并调整你准备提升的能力。</p></div></div>${select("目标机会","plan_target",candidates.map(i=>[i.target_id,i.explanation_data.headline]),S.planTarget)}<div id="plan-skills">${skills.map(r=>`<div class="plan-skill"><label for="plan-${r.tag_id}">${esc(r.tag_name)}<span class="slider-value">${S.overrides[r.tag_id] ?? approved[r.tag_id] ?? 0} / 5</span></label><input id="plan-${r.tag_id}" type="range" min="0" max="5" value="${S.overrides[r.tag_id] ?? approved[r.tag_id] ?? 0}" data-plan-tag="${r.tag_id}" aria-label="假设${esc(r.tag_name)}等级"><p>已审核 ${approved[r.tag_id] || 0} 级 / 目标要求 ${r.required_level} 级 / 重要性 ${r.importance}</p></div>`).join("")}</div>${button("查看提升后的机会 →","simulate","","primary full")}<p class="hint">0 表示当前没有该项已审核能力。完成学习后，仍需提交真实证据并通过审核。</p></section><section><div class="card">${projected ? `<div class="section-head"><div><span class="eyebrow">YOUR GROWTH SCENARIO</span><h3>${esc(projected.explanation_data.headline)}</h3></div>${badge("pending","假设结果")}</div><div class="score-comparison"><div><small>当前画像</small><strong>${num(projected.before_score)}</strong></div><span class="compare-arrow">→</span><div class="after"><small>假设提升后</small><strong>${num(projected.total_score)}</strong></div></div><div class="improvement"><span>得分变化 ${projected.delta>=0 ? "+" : ""}${num(projected.delta)}</span><span>排名 ${projected.before_rank} → ${projected.after_rank}</span></div><div class="section-space"><h4>这次试算的假设条件</h4>${S.simulation.changes.map(c=>`<div class="diff-row"><span>${esc(c.tag_name)}</span><span>${c.before} → ${c.after} 级</span></div>`).join("") || `<p class="hint">本次未改变能力等级。</p>`}</div><p class="hint">策略 ${esc(S.simulation.policy.version_code)} · 得分不是录取概率，实际参与仍需沟通。</p>` : `<div class="simulation-empty"><span class="simulation-glyph">✧</span><h3>把“如果”变成清晰的方向</h3><p>调整左侧的假设等级，查看这个机会与其他机会的得分和排名如何变化。</p></div>`}</div>${S.simulation ? `<div class="card section-space"><div class="section-head"><h3>其他机会也会怎样变化？</h3></div>${S.simulation.items.filter(i=>i.target_id !== S.planTarget).slice(0,4).map(i=>`<div class="compare-item"><div class="row"><span>${esc(i.explanation_data.headline)}</span><strong>${num(i.before_score)} → ${num(i.total_score)}</strong></div><div class="compare-bars"><i style="width:${i.total_score}%"></i><i class="before" style="width:${i.before_score}%;height:2px"></i></div><p class="hint">排名 ${i.before_rank} → ${i.after_rank}</p></div>`).join("")}</div>` : ""}</section></div>`;
+  const top=heading("成长路线试算","先看清提升的价值，再安排自己的准备。",navButton("回到真实能力材料 →","tags"));
+  if (!S.planBase) return top+(S.planNotice?empty(S.planNotice)+button("重新加载","plan-retry"):`<div class="banner" role="status">正在核对最新画像、要求和策略…</div>`);
+  const notice=S.planNotice ? `<div class="banner plan-notice" role="status">${esc(S.planNotice)}</div>`:"";
+  const candidates=S.planBase.items;
+  if (!candidates.length) return top+notice+empty("当前没有开放的机会。")+button("重新加载","plan-retry");
+  const target=planItem(), skills=target?.explanation_data.requirements || [];
+  const primary=skills.find(r=>r.gap>0) || skills[0];
+  const rest=skills.filter(r=>r!==primary);
+  const choices=candidates.map(i=>[i.target_id,i.explanation_data.headline]);
+  if (!target) choices.unshift(["","请选择其他机会"]);
+  const picker=select("目标机会","plan_target",choices,S.planTarget || "");
+  if (!target) return top+notice+`<div class="card">${picker}</div>`;
+  return top+notice+`<div class="banner">假设试算 · 使用当前已审核画像、有效机会与启用策略。调整等级不会提交审核或改动正式推荐。</div>
+    <div class="planner-grid"><section class="card planner-side">
+    ${picker}<div id="plan-skills">${primary ? planControl(primary,true) : ""}
+      ${rest.length?`<details class="other-skills" ${rest.some(r=>r.gap>0)?"open":""}><summary>其他 ${rest.length} 项能力 · ${rest.filter(r=>!r.gap).length} 项已达标</summary>${rest.map(r=>planControl(r,false)).join("")}</details>`:""}
+    </div>
+    ${button("查看试算结果 →","simulate","","primary full")}
+    <div class="row plan-actions">${textButton("按要求补齐","plan-fill")}${textButton("恢复当前画像","plan-reset")}</div>
+    </section><section id="plan-result" aria-live="polite">${planResult(target)}</section></div>`;
+}
+
+function historyChanges(current,previous,changes,before,after) {
+  if (!previous) return "";
+  const groups={course:"课程基础",skill:"专业技能",competition:"竞赛实践",research:"科研素养"};
+  const counts=Object.entries(groups).map(([code,name])=>{
+    const count=tags=>Object.values(tags).filter(t=>t.category===code).length;
+    const old=count(before), now=count(after);
+    return old!==now?`${name} ${old} → ${now} 项`:"";
+  }).filter(Boolean);
+  const message=counts.length?`<p class="hint">${counts.join("，")}。各类均值随纳入的标签变化，不能单凭均值判断进退。</p>`:"";
+  const rows=changes.map(id=>`<div class="diff-row"><span>${esc(after[id]?.tag_name || before[id].tag_name)}</span><strong>${before[id]?.level || 0} → ${after[id]?.level || 0} 级</strong></div>`).join("");
+  const a=current.snapshot_data,b=previous.snapshot_data;
+  const different=a.axis_version!==b.axis_version;
+  const prevAxes=radarAxes(b,true);
+  const axes=radarAxes(a,true).map((axis,i)=>{
+    const was=prevAxes[i].value, now=axis.value;
+    if (was==null || now==null || different) return "";
+    const neutral=axis.key==="breadth" && a.catalog_size!==b.catalog_size || counts.length && axis.group==="ability";
+    const trend=neutral?"":now>was?"up":now<was?"down":"";
+    return `<div class="axis-row"><span class="${axis.group}">${axis.name}</span><span class="axis-bar"><i style="width:${now*20}%"></i><i class="was" style="width:${was*20}%"></i></span><span class="axis-delta ${trend}">${was.toFixed(1)} → <b>${now.toFixed(1)}</b></span></div>`;
+  }).join("");
+  const comparison=current.run_id && previous.run_id ?
+    `<details class="score-notes" id="run-comparison"><summary>比较两版机会得分与策略</summary><div aria-live="polite"></div></details>`:"";
+  const note=different?"两版计算口径不同，仅对照已审核标签和推荐结果。":
+    !a.catalog_size || !b.catalog_size?"旧版没有保存标签库大小，能力广度不参与比较。":
+    a.catalog_size!==b.catalog_size?`标签库从 ${b.catalog_size} 项变为 ${a.catalog_size} 项，覆盖比例可能变化。`:"";
+  return `${rows || '<p class="hint">已审核能力等级没有变化。</p>'}${message}${comparison}
+    ${axes?`<div class="axis-list">${axes}</div>`:""}${note?`<p class="hint">${note}</p>`:""}`;
+}
+
+async function compareRuns(node) {
+  const current=S.data.snapshots.find(s=>s.snapshot_id===S.snapshot);
+  const previous=S.data.snapshots.find(s=>s.version_no===current.version_no-1);
+  const box=$("div",node);
+  if (box.textContent) return;
+  box.textContent="正在读取两次正式推荐…";
+  try {
+    const [old,latest]=await Promise.all([previous,current].map(s=>api(`/student/recommendations?run_id=${s.run_id}`)));
+    const map=rec=>new Map(rec.items.map(item=>[item.target_id,item]));
+    const a=map(old),b=map(latest),ids=new Set([...b.keys(),...a.keys()]);
+    const policies=old.run.version_code===latest.run.version_code ? `共同策略 ${esc(old.run.version_code)}` :
+      `策略已变更 · ${esc(old.run.version_code)} → ${esc(latest.run.version_code)}`;
+    const rows=Array.from(ids).map(id=>{
+      const left=a.get(id),right=b.get(id);
+      const hint=!left?"本版新增":!right?"本版未参与":conditions(left)!==conditions(right)?"机会或策略有变化":"";
+      return `<div class="diff-row"><span>${esc((right||left).explanation_data.headline)}${hint?`<small> · ${hint}</small>`:""}</span><strong>${left?num(left.total_score):"—"} → ${right?num(right.total_score):"—"}</strong></div>`;
+    });
+    box.innerHTML=`<p class="hint">V${previous.version_no} → V${current.version_no} · ${policies}</p>${rows.join("") || empty("两版均无匹配机会")}`;
+  } catch(error) {
+    box.textContent="";
+    node.open=false;
+    toast(error.message,true);
+  }
 }
 
 function historyPage() {
@@ -173,7 +497,12 @@ function historyPage() {
   const before = Object.fromEntries((previous?.snapshot_data.approved_tags || []).map(t=>[t.tag_id,t]));
   const after = Object.fromEntries(p.approved_tags.map(t=>[t.tag_id,t]));
   const changes = [...new Set([...Object.keys(before),...Object.keys(after)])].filter(id=>(before[id]?.level || 0)!==(after[id]?.level || 0));
-  return heading("画像历史","能力成长有迹可循，历史推荐也有据可查。")+`<div class="timeline"><aside>${snapshots.map(s=>`<button class="timeline-item ${s.snapshot_id === current.snapshot_id ? "active" : ""}" style="width:100%;text-align:left" data-action="snapshot" data-id="${s.snapshot_id}"><span class="version">画像版本 V${s.version_no}</span>${s===snapshots[0] ? "<b>最新保存</b>" : ""}<time>${dateText(s.created_at)}</time><p>${s.snapshot_data.approved_tags.length} 项已审核能力 · ${s.snapshot_data.course_count} 门课程</p></button>`).join("")}</aside><section><div class="card"><div class="section-head"><div><h3>V${current.version_no} · ${esc(p.display_name)}</h3><p>${dateText(current.created_at)} 保存的画像</p></div>${current.run_id ? button("查看当时的推荐","history-recs",current.run_id,"soft small") : ""}</div>${radar(p)}<div class="chip-row">${p.approved_tags.map(t=>`<span class="chip">${esc(t.tag_name)} ${t.level}/5</span>`).join("")}</div><div class="mini-stats"><div><strong>${p.course_count}</strong><small>课程经历</small></div><div><strong>${p.competition_count}</strong><small>竞赛经历</small></div><div><strong>${p.research_count}</strong><small>科研经历</small></div></div></div><div class="card section-space"><h3>${previous ? `相较 V${previous.version_no} 的能力变化` : "第一个画像版本"}</h3>${previous ? changes.map(id=>`<div class="diff-row"><span>${esc(after[id]?.tag_name || before[id].tag_name)}</span><strong>${before[id]?.level || 0} → ${after[id]?.level || 0} 级</strong></div>`).join("") || `<p class="hint">已审核能力等级与上一版一致；经历和兴趣可能有更新。</p>` : `<p class="hint">这是成长记录的起点。后续正式推荐将保存新的版本。</p>`}<details class="section-space"><summary class="small muted">查看当时保存的经历</summary><div class="section-space">${recordsTable("course",p.courses || [])}</div><div class="section-space">${recordsTable("competition",p.competitions || [])}</div><div class="section-space">${recordsTable("research",p.research_records || p.research || [])}</div></details></div></section></div>`;
+  const comparison=historyChanges(current,previous,changes,before,after);
+  return heading("画像历史","能力成长有迹可循，历史推荐也有据可查。")+
+    `<div class="version-strip">${snapshots.map(s=>`<button class="timeline-item ${s.snapshot_id === current.snapshot_id ? "active" : ""}" data-action="snapshot" data-id="${s.snapshot_id}"><span class="version">画像版本 V${s.version_no}</span>${s===snapshots[0] ? "<b>最新保存</b>" : ""}<time>${dateText(s.created_at)}</time><p>${s.snapshot_data.approved_tags.length} 项已审核能力 · ${s.snapshot_data.course_count} 门课程</p></button>`).join("")}</div>`+
+    `<div class="history-grid"><section class="card history-portrait"><div class="section-head"><div><h3>V${current.version_no} · ${esc(p.display_name)}</h3><p>${dateText(current.created_at)} 保存 · ${esc(p.major)} · ${p.cohort} 级</p></div>${current.run_id ? button("查看当时的推荐","history-recs",current.run_id,"soft small") : ""}</div>${radar(p,true)}<div class="chip-row">${p.approved_tags.map(t=>`<span class="chip">${esc(t.tag_name)} ${t.level}/5</span>`).join("")}</div></section>`+
+    `<aside class="history-side"><div class="card"><div class="section-head"><div><h3>画像概览</h3><p>这一版保存下来的经历与兴趣</p></div></div><div class="mini-stats four"><div><strong>${p.approved_tags.length}</strong><small>已审核能力</small></div><div><strong>${p.course_count}</strong><small>课程经历</small></div><div><strong>${p.competition_count}</strong><small>竞赛经历</small></div><div><strong>${p.research_count}</strong><small>科研经历</small></div></div><p class="hint">兴趣方向：${(p.interests || []).map(t=>`${esc(t.tag_name)} ${t.priority}/5`).join("、") || "尚未设置"}</p></div>`+
+    `<div class="card"><div class="section-head"><div><h3>${previous ? `相较 V${previous.version_no} 的变化` : "第一个画像版本"}</h3><p>${previous ? "标签变化与推荐依据" : "成长记录的起点"}</p></div></div>${previous ? comparison : `<p class="hint">这是成长记录的起点。后续正式推荐将保存新的版本。</p>`}<details class="section-space"><summary class="small muted">查看当时保存的经历</summary><div class="section-space">${recordsTable("course",p.courses || [])}</div><div class="section-space">${recordsTable("competition",p.competitions || [])}</div><div class="section-space">${recordsTable("research",p.research_records || p.research || [])}</div></details></div></aside></div>`;
 }
 
 function grantsPage() {
@@ -184,7 +513,7 @@ function grantsPage() {
 }
 
 function targetCard(target) {
-  return `<article class="card rec-card"><div class="rec-top"><span class="kind-icon ${target.target_kind}">${icon(target.target_kind)}</span>${badge(target.status)}</div><h3>${esc(target.headline)}</h3><p>${esc(target.summary)}</p><div class="chip-row">${target.requirements.map(r=>`<span class="chip">${esc(r.tag_name)} ≥${r.required_level}级</span>`).join("")}</div><p class="saved-time">${esc(target.publisher_name)} · ${target.deadline ? `截止 ${dateText(target.deadline)}` : "长期招募"}</p><div class="feedback-stat"><span>浏览 <b>${target.clicks}</b> 次</span><span>感兴趣 <b>${target.interested}</b> 人</span></div><div class="rec-footer"><span class="type-label">${kindNames[target.target_kind]}</span><div class="actions">${textButton("编辑","target-edit",target.target_id)}${target.status !== "closed" ? textButton("关闭","target-close",target.target_id) : ""}</div></div></article>`;
+  return `<article class="card rec-card" data-target="${target.target_id}" data-kind="${target.target_kind}"><div class="rec-top"><span class="kind-icon ${target.target_kind}">${icon(target.target_kind)}</span>${badge(target.status)}</div><h3>${esc(target.headline)}</h3><p>${esc(target.summary)}</p><div class="chip-row">${target.requirements.map(r=>`<span class="chip">${esc(r.tag_name)} ≥${r.required_level}级</span>`).join("")}</div><p class="saved-time">${esc(target.publisher_name)} · ${target.deadline ? `截止 ${dateText(target.deadline)}` : "长期招募"}</p><div class="feedback-stat"><span>浏览 <b>${target.clicks}</b> 次</span><span>感兴趣 <b>${target.interested}</b> 人</span></div><div class="rec-footer"><span class="type-label">${kindNames[target.target_kind]}</span><div class="actions">${textButton("编辑","target-edit",target.target_id)}${target.status !== "closed" ? textButton("关闭","target-close",target.target_id) : ""}</div></div></article>`;
 }
 
 function targetsPage() {
@@ -193,11 +522,11 @@ function targetsPage() {
 
 function mentorOverview() {
   const d=S.data, published=d.targets.filter(t=>t.status === "published");
-  return heading("工作概览",`${d.profile.department} · ${d.profile.title}`)+`<div class="card hero"><div><span class="eyebrow">CONNECT WITH POTENTIAL</span><h1>${esc(S.user.display_name)}，<br>让合适的机会遇见合适的人。</h1><p>维护你的招募方向，查看学生主动开放的材料。</p>${button("维护我的招募机会 →","go-targets")}</div><span class="hero-glyph">✧</span></div><div class="metrics">${metric("已发布机会",published.length,"个","recommendations")}${metric("授权学生",d.students.length,"位","grants")}${metric("机会浏览",d.targets.reduce((sum,t)=>sum+Number(t.clicks),0),"次","mentor")}</div><section class="card"><div class="section-head"><div><h3>学生主动开放的资料</h3><p>每份资料按当前有效的授权范围展示。</p></div>${navButton("查看全部 →","students")}</div>${studentsTable(d.students)}</section><section class="section-space"><div class="section-head"><h3>我的招募方向</h3>${navButton("管理机会 →","targets")}</div><div class="rec-grid">${d.targets.slice(0,3).map(targetCard).join("") || empty("还没有机会，发布第一条招募吧。")}</div></section>`;
+  return heading("工作概览",`${d.profile.department} · ${d.profile.title}`)+`<div class="card hero"><div><span class="eyebrow">CONNECT WITH POTENTIAL</span><h1>${esc(S.user.display_name)}，<br>让合适的机会遇见合适的人。</h1><p>${d.students.length ? `已获 ${d.students.length} 位学生授权，可按范围查看材料。` : "暂未收到学生授权，可先维护招募方向。"}</p>${button("维护我的招募机会 →","go-targets")}</div><span class="hero-glyph">✧</span></div><div class="metrics">${metric("已发布机会",published.length,"个","recommendations")}${metric("授权学生",d.students.length,"位","grants")}${metric("机会浏览",d.targets.reduce((sum,t)=>sum+Number(t.clicks),0),"次","mentor")}</div><section class="card"><div class="section-head"><div><h3>学生主动开放的资料</h3><p>每份资料按当前有效的授权范围展示。</p></div>${navButton("查看全部 →","students")}</div>${studentsTable(d.students)}</section><section class="section-space"><div class="section-head"><h3>我的招募方向</h3>${navButton("管理机会 →","targets")}</div><div class="rec-grid">${d.targets.slice(0,3).map(targetCard).join("") || empty("还没有机会，发布第一条招募吧。")}</div></section>`;
 }
 
 function studentsTable(students) {
-  return table(["学生","已开放范围","操作"], students.map(s=>`<tr><td><strong>${esc(s.display_name || `授权学生 #${s.student_id}`)}</strong><small>${s.display_name ? "已开放画像摘要" : "姓名未开放"}</small></td><td><div class="chip-row" style="margin:0">${s.scopes.map(scope=>`<span class="chip">${scopeNames[scope]}</span>`).join("")}</div></td><td>${textButton("查看授权资料 →","student-detail",s.student_id)}</td></tr>`).join(""));
+  return table(["学生","已开放范围","操作"], students.map(s=>`<tr><td><strong>${esc(s.display_name || `授权学生 #${s.student_id}`)}</strong><small>${s.display_name ? "已开放画像摘要" : "姓名未开放"}</small></td><td><div class="chip-row" style="margin:0">${s.scopes.map(scope=>`<span class="chip">${scopeNames[scope]}${s.expires?.[scope] ? " · "+esc(dateText(s.expires[scope]))+" 到期" : " · 长期"}</span>`).join("")}</div></td><td>${textButton("查看授权资料 →","student-detail",s.student_id)}</td></tr>`).join(""));
 }
 
 function studentsPage() {
@@ -240,6 +569,36 @@ function policiesPage() {
 
 function accountsPage() {
   return heading("账户管理","为学生和导师建立账户与相应的业务档案。",button("＋ 新增账户","account-add"))+table(["姓名 / 登录名","角色","学号或教师编号","状态","操作"],S.data.accounts.map(a=>`<tr><td><strong>${esc(a.display_name)}</strong><small>${esc(a.login_name)}</small></td><td>${{student:"学生",mentor:"导师",admin:"管理员"}[a.role]}</td><td>${esc(a.student_no || a.staff_no || "—")}</td><td>${badge(a.status)}</td><td>${a.role === "admin" ? "—" : textButton(a.status === "active" ? "停用" : "启用","account-status",a.account_id)}</td></tr>`).join(""));
+}
+
+function portraitsPage() {
+  const list = S.data.portraits || [];
+  return heading("画像宽表","实时视图汇总每位学生的经历、已审核能力与兴趣，是推荐打分的输入。") +
+    `<div class="banner">数据来自视图 <code>v_student_portrait</code>：经历计数、已审核标签与兴趣在查询时聚合，不单独落库；生成正式推荐时会另存一份画像快照。</div>` +
+    '<div class="portrait-table">'+table(["学号 / 姓名","专业 · 年级","课程","竞赛","科研","已审核能力","平均等级","兴趣方向","操作"], list.map(p=>{
+      const tags = p.approved_tags || [];
+      const average = tags.length ? (tags.reduce((sum,t)=>sum+Number(t.level),0)/tags.length).toFixed(1) : "—";
+      return `<tr><td><strong>${esc(p.display_name)}</strong><small>${esc(p.student_no)}</small></td><td>${esc(p.major)}<small>${p.cohort} 级</small></td><td>${p.course_count}</td><td>${p.competition_count}</td><td>${p.research_count}</td><td>${tags.length} 项</td><td>${average}</td><td><div class="chip-row" style="margin:0">${(p.interests||[]).map(t=>`<span class="chip">${esc(t.tag_name)} ${t.priority}</span>`).join("") || '<span class="small muted">未设置</span>'}</div></td><td>${textButton("查看画像 →","portrait-detail",p.student_id)}</td></tr>`;
+    }).join(""))+"</div>";
+}
+
+function portraitDetail(id) {
+  const p = (S.data.portraits || []).find(item=>item.student_id === Number(id));
+  if (!p) return;
+  const tags = p.approved_tags || [];
+  openModal(`${p.display_name} 的画像`, `<div class="profile-summary"><span class="avatar large">${esc(p.display_name.slice(-2))}</span><div><h2>${esc(p.display_name)}</h2><p class="small muted">${esc(p.student_no)} · ${esc(p.major)} · ${p.cohort} 级</p></div></div><p class="small muted">${esc(p.bio || "尚未填写个人介绍")}</p>${radar(p)}<div class="chip-row">${tags.map(t=>`<span class="chip">${esc(t.tag_name)} ${t.level}/5 · ${t.evidence_count} 份证据</span>`).join("") || '<span class="small muted">暂无已审核能力</span>'}</div><div class="mini-stats"><div><strong>${p.course_count}</strong><small>课程经历</small></div><div><strong>${p.competition_count}</strong><small>竞赛经历</small></div><div><strong>${p.research_count}</strong><small>科研经历</small></div></div><p class="hint">兴趣方向：${(p.interests||[]).map(t=>`${esc(t.tag_name)} ${t.priority}/5`).join("、") || "尚未设置"}</p>`, button("关闭","modal-close","","soft"), true);
+}
+
+function feedbackPage() {
+  const log = S.data.feedback || [];
+  const tally = {click:0, interested:0, not_interested:0};
+  log.forEach(item=>{ if (tally[item.action] !== undefined) tally[item.action]++; });
+  const items = S.feedbackKind === "all" ? log : log.filter(item=>item.action === S.feedbackKind);
+  const names = {click:"浏览", interested:"感兴趣", not_interested:"不感兴趣"};
+  return heading("反馈日志",`下方统计最近 ${log.length} 条反馈事件，最多 60 条。同一人可以多次浏览。`) +
+    `<div class="metrics">${metric("浏览事件",tally.click,"次","recommendations")}${metric("感兴趣",tally.interested,"次","tags")}${metric("不感兴趣",tally.not_interested,"次","reviews")}</div>` +
+    `<div class="toolbar"><div class="tabs">${[["all","全部记录"],["click","浏览"],["interested","感兴趣"],["not_interested","不感兴趣"]].map(([key,name])=>`<button class="tab-button ${S.feedbackKind === key ? "active" : ""}" data-action="feedback-tab" data-id="${key}">${name}</button>`).join("")}</div><span class="small muted">展示最近 ${log.length} 条反馈</span></div>` +
+    table(["时间","学生","机会","动作","说明"], items.map(item=>`<tr><td>${dateText(item.occurred_at)}</td><td>${esc(item.student_name)}</td><td><strong>${esc(item.headline)}</strong><small>${kindNames[item.target_kind] || item.target_kind}</small></td><td>${badge(item.action === "interested" ? "approved" : item.action === "not_interested" ? "rejected" : "gray", names[item.action] || item.action)}</td><td>${esc(item.reason || "—")}</td></tr>`).join(""));
 }
 
 function openModal(title, content, footer = "", wide = false) {
@@ -301,7 +660,7 @@ function recDetail(id) {
   const item=currentRecommendations().items.find(i=>i.item_id===Number(id)) || S.data.recommendations.items.find(i=>i.item_id===Number(id));
   if (!item) return;
   const e=item.explanation_data;
-  openModal(e.headline,`<div class="detail-score"><div><small>总匹配分</small><strong>${num(item.total_score)}</strong></div><div><small>能力匹配 · ${Math.round(e.ability_weight*100)}%</small><strong>${num(item.ability_score)}</strong></div><div><small>兴趣匹配 · ${Math.round(e.interest_weight*100)}%</small><strong>${num(item.interest_score)}</strong></div></div><p class="banner">分数反映与标签要求的匹配情况。策略 ${esc(e.policy_version)} · 第 ${item.rank_no} 名</p>${e.requirements.map(r=>`<details class="match-row"><summary><span><strong>${esc(r.tag_name)}</strong> <span class="muted">${r.student_level} / ${r.required_level} 级</span></span><span class="${r.gap ? "gap" : "met"}">${r.gap ? `还差 ${r.gap} 级` : "已满足"} · 重要性 ${r.importance} ▾</span></summary><p class="hint">兴趣优先级 ${r.interest_priority}/5；能力比例按 ${r.student_level}/${r.required_level} 计，最高为 1。</p><ul>${r.evidence.length ? r.evidence.map(v=>`<li>${esc(v.description)}</li>`).join("") : "<li>生成推荐时，没有这项已审核能力的证据。</li>"}</ul></details>`).join("")}<p class="hint">${item.target_status === "published" ? esc(item.summary) : "这条机会当前已关闭或转为草稿；以上是生成推荐时的评分记录。"}</p><div class="form-section"><label>反馈原因（可选）<input id="feedback-reason" placeholder="例如：方向符合兴趣，但希望先补充统计能力"></label></div>`,`${textButton("试算如何补齐 →","plan-from-rec",item.target_id)}${button(item.attitude === "not_interested" ? "已不感兴趣" : "不感兴趣","feedback-no",id,"soft small")}${button(item.attitude === "interested" ? "已感兴趣" : "感兴趣","feedback-yes",id,"primary small")}`,true);
+  openModal(e.headline,`<div class="detail-score"><div><small>总匹配分</small><strong>${num(item.total_score)}</strong></div><div><small>能力匹配 · ${Math.round(e.ability_weight*100)}%</small><strong>${num(item.ability_score)}</strong></div><div><small>兴趣匹配 · ${Math.round(e.interest_weight*100)}%</small><strong>${num(item.interest_score)}</strong></div></div>${scoreCompose(item)}<p class="banner">分数反映与标签要求的匹配情况。策略 ${esc(e.policy_version)} · 第 ${item.rank_no} 名</p>${e.requirements.map(r=>`<details class="match-row"><summary><span><strong>${esc(r.tag_name)}</strong> <span class="muted">${r.student_level} / ${r.required_level} 级</span></span><span class="${r.gap ? "gap" : "met"}">${r.gap ? `还差 ${r.gap} 级` : "已满足"} · 重要性 ${r.importance} ▾</span></summary><p class="hint">兴趣优先级 ${r.interest_priority}/5；能力比例按 ${r.student_level}/${r.required_level} 计，最高为 1。</p><ul>${r.evidence.length ? r.evidence.map(v=>`<li>${esc(v.description)}</li>`).join("") : "<li>生成推荐时，没有这项已审核能力的证据。</li>"}</ul></details>`).join("")}<p class="hint">${e.summary ? esc(e.summary) : "当前简介（旧版未保存） · "+esc(item.summary)}${item.available ? "" : " · 当前已关闭、截止或暂停发布，保留历史评分。"}</p><div class="form-section"><label>反馈原因（可选）<input id="feedback-reason" placeholder="例如：方向符合兴趣，但希望先补充统计能力"></label></div>`,`${textButton("按当前要求试算 →","plan-from-rec",item.target_id)}${button(item.attitude === "not_interested" ? "已不感兴趣" : "不感兴趣","feedback-no",id,"soft small")}${button(item.attitude === "interested" ? "已感兴趣" : "感兴趣","feedback-yes",id,"primary small")}`,true);
   api("/student/feedback","POST",{item_id:item.item_id,action:"click"}).catch(error=>toast(error.message,true));
 }
 
@@ -342,7 +701,7 @@ async function studentDetail(id) {
 
 function reviewDetail(id) {
   const t=S.data.reviews.find(t=>t.student_tag_id===Number(id));
-  const summary=`<div class="span-2"><div class="section-head"><div><h3>${esc(t.student_name)} · ${esc(t.tag_name)}</h3><p class="small muted">申报 ${t.level}/5 级 · ${esc(t.category_name)}</p></div>${badge(t.review_status)}</div><p class="banner">${esc(tagById(t.tag_id).description)}</p>${t.evidence.map(evidenceHTML).join("")}${t.reviews.length ? `<details class="section-space"><summary class="small muted">既有审核记录（${t.reviews.length}）</summary>${t.reviews.map(r=>`<p class="review-opinion">${dateText(r.reviewed_at)} · ${esc(r.reviewer_name)} · ${esc(statusNames[r.decision])}<br>${esc(r.comment)}</p>`).join("")}</details>` : ""}</div>`;
+  const summary=`<div class="span-2"><div class="review-heading"><div class="section-head"><div><h3>${esc(t.student_name)} · ${esc(t.tag_name)}</h3><p class="small muted">申报 ${t.level}/5 级 · ${esc(t.category_name)}</p></div>${badge(t.review_status)}</div><p class="banner"><strong>等级标准</strong><br>${esc(tagById(t.tag_id).description)}</p></div><h4>申报证据</h4>${t.evidence.map(evidenceHTML).join("")}${t.reviews.length ? `<details class="section-space"><summary class="small muted">既有审核记录（${t.reviews.length}）</summary>${t.reviews.map(r=>`<p class="review-opinion">${dateText(r.reviewed_at)} · ${esc(r.reviewer_name)} · ${esc(statusNames[r.decision])}<br>${esc(r.comment)}</p>`).join("")}</details>` : ""}</div>`;
   if (t.review_status !== "pending") { openModal("能力材料与审核记录",summary,button("关闭","modal-close","","soft"),true); return; }
   openForm("核对并审核能力材料",summary+select("审核结论","decision",[["approved","通过：能力与证据相符"],["rejected","驳回：请补充或修正材料"]],"approved")+area("审核意见","comment","",'required placeholder="请说明等级判断依据，或需要补充的内容"'),data=>api(`/admin/reviews/${id}`,"POST",data),true,"提交审核结论");
 }
@@ -400,16 +759,23 @@ async function handleAction(action,id,node) {
       $("#modal").close(); await refresh(); toast("反馈已记录，感谢分享你的选择"); break;
     }
     case "plan-from-rec": {
-      const item=currentRecommendations().items.find(i=>i.target_id===Number(id));
-      S.planTarget=Number(id); S.overrides={}; S.simulation=null;
-      if (item) for (const r of item.explanation_data.requirements) if (r.gap>0) S.overrides[r.tag_id]=r.required_level;
-      $("#modal").close(); navigate("plan"); break;
+      const items=S.page==="overview" ? S.data.recommendations.items : currentRecommendations().items;
+      const source=items.find(item=>item.target_id===Number(id));
+      if ($("#modal").open) $("#modal").close();
+      navigate("plan",source); break;
     }
-    case "simulate": {
-      const overrides={...S.overrides};
-      for (const input of $$("[data-plan-tag]")) overrides[input.dataset.planTag]=Number(input.value);
-      S.overrides=overrides; S.simulation=await api("/student/simulate","POST",{overrides}); render(); break;
+    case "plan-retry": await loadPlan(); break;
+    case "plan-level": setAssumption(Number(id),Number(node.dataset.level),true); break;
+    case "plan-fill":
+    case "plan-reset": {
+      clearTimeout(planTimer); planRevision++;
+      S.overrides={}; S.simulation=null;
+      if (action==="plan-fill") {
+        for (const r of planItem().explanation_data.requirements) if (r.gap>0) S.overrides[r.tag_id]=r.required_level;
+      }
+      render(); await runPlan(); break;
     }
+    case "simulate": await runPlan(true); break;
     case "snapshot": S.snapshot=Number(id); render(); break;
     case "history-recs": S.historical=await api(`/student/recommendations?run_id=${id}`); S.recKind="all"; S.search=""; navigate("recommendations"); break;
     case "grant": grantForm(id); break;
@@ -430,6 +796,8 @@ async function handleAction(action,id,node) {
     case "catalog-competition-edit": catalogForm("competition",id); break;
     case "policy-add": policyForm(); break;
     case "account-add": accountForm(); break;
+    case "portrait-detail": portraitDetail(id); break;
+    case "feedback-tab": S.feedbackKind=id; render(); break;
     case "account-status": {
       const account=S.data.accounts.find(a=>a.account_id===Number(id));
       await api(`/admin/accounts/${id}/status`,"PUT",{status:account.status === "active" ? "disabled" : "active"}); await refresh(); toast("账户状态已更新"); break;
@@ -455,18 +823,19 @@ document.addEventListener("change",event=>{
   if (node.name === "evidence_kind") $(".evidence-source",node.closest(".evidence-row")).innerHTML=`引用自己的经历${sourceOptions(node.value)}`;
   if (node.name === "target_kind") $('[name="source_id"]',modal).innerHTML=options(targetSources(node.value));
   if (node.name === "tag_id" && S.user?.role === "student") $("#tag-description").textContent=tagById(node.value)?.description || "";
-  if (node.name === "plan_target") {S.planTarget=Number(node.value); S.overrides={}; S.simulation=null; render();}
+  if (node.name === "plan_target" && node.value) {
+    S.planTarget=Number(node.value);
+    S.overrides={}; S.simulation=null; S.planNotice="";
+    clearTimeout(planTimer); planRevision++;
+    render(); runPlan();
+  }
   if (node.name === "role" && $("#account-fields")) $("#account-fields").innerHTML=accountFields(node.value);
 });
 
 document.addEventListener("input",event=>{
   const node=event.target;
   if (node.dataset.interest) $(".slider-value",node.closest(".interest-row")).textContent=node.value;
-  if (node.dataset.planTag) {
-    S.overrides[node.dataset.planTag]=Number(node.value); S.simulation=null;
-    $(".slider-value",node.closest(".plan-skill")).textContent=`${node.value} / 5`;
-    $(".planner-grid > section:last-child").innerHTML=`<div class="card simulation-empty"><span class="simulation-glyph">✧</span><h3>假设条件已调整</h3><p>点击“查看提升后的机会”，按新的假设重新计算。</p></div>`;
-  }
+  if (node.dataset.planTag) setAssumption(Number(node.dataset.planTag),Number(node.value),false);
   if (node.name === "ability_weight") {$("#weight-label").textContent=`${Math.round(node.value*100)}%`; $("#interest-weight-label").textContent=`兴趣权重 ${100-Math.round(node.value*100)}%，两者之和为 100%。`;}
   if (node.id === "rec-search") {
     const position=node.selectionStart;

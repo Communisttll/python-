@@ -81,6 +81,8 @@ BEGIN
     FROM profile_snapshot WHERE student_id = p_student_id;
 
     SELECT to_jsonb(p) || jsonb_build_object(
+        'catalog_size', (SELECT count(*) FROM tag),
+        'axis_version', 1,
         'courses', COALESCE((
             SELECT jsonb_agg(jsonb_build_object(
                 'record_id', cr.course_record_id, 'course_id', c.course_id,

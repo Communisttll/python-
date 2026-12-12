@@ -11,27 +11,44 @@ const errors = [];
 
 (async () => {
   await fs.mkdir(output, {recursive:true});
-  const context = await chromium.launchPersistentContext(path.join(runtime,"profile"), {
+  const context = await chromium.launchPersistentContext("", {
     executablePath:process.env.COMPASS_BROWSER || "C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe",
     headless:true, viewport:{width:1440,height:1024}, deviceScaleFactor:1,
     locale:"zh-CN", timezoneId:"Asia/Shanghai",
     env:{...process.env,TEMP:path.join(root,".runtime","tmp"),TMP:path.join(root,".runtime","tmp"),APPDATA:path.join(runtime,"roaming"),LOCALAPPDATA:path.join(runtime,"local")},
-    args:["--no-first-run","--disable-breakpad","--disable-crash-reporter",`--disk-cache-dir=${path.join(runtime,"cache")}`,`--crash-dumps-dir=${path.join(runtime,"crash")}`]
+    args:["--no-first-run","--disable-breakpad","--disable-crash-reporter","--disk-cache-size=1024","--disable-gpu-shader-disk-cache"]
   });
   const page = context.pages()[0];
   page.setDefaultTimeout(10000);
   page.on("pageerror", error => errors.push(error.message));
   page.on("response", response => {if(response.status()>=500) errors.push(`${response.status()} ${response.url()}`);});
   const click = async selector => {await page.locator(selector).first().click();};
-  const screenshot = async name => page.screenshot({path:path.join(output,name),fullPage:true});
+  const screenshot = async name => {
+    await page.locator('#toast').waitFor({state:'hidden'});
+    await page.evaluate(()=>document.fonts.ready);
+    return page.screenshot({path:path.join(output,name)});
+  };
+  const inView = selector => page.locator(selector).first().evaluate(n=>{
+    const b=n.getBoundingClientRect();
+    return b.width>0 && b.height>0 && b.top>=0 && b.left>=0 && b.right<=innerWidth && b.bottom<=innerHeight;
+  });
+  const waitScore = value => page.locator('#plan-result:not([aria-busy]) .after strong').filter({hasText:value}).waitFor();
   const nav = async name => {await click(`#navigation [data-nav="${name}"]`);};
   const demoLogin = async name => {await click(`[data-demo="${name}"]`);await page.locator("#app-shell").waitFor({state:"visible"});};
   const logout = async () => {await click('[data-action="logout"]');await page.locator("#login-screen").waitFor({state:"visible"});};
   try {
     await page.goto(base);
     await page.locator("#login-screen").waitFor({state:"visible"});
+    assert.equal(await page.locator("#campus-canvas").count(),0);
+    assert.equal(await page.evaluate(()=>performance.getEntriesByType("resource").some(e=>e.name.endsWith("/campus3d.js"))),false);
     await screenshot("01-login.png");
     await demoLogin("student_lin");
+    await page.locator("html.campus-on,html.campus-fallback").waitFor({state:"attached"});
+    await page.evaluate(()=>document.fonts.ready);
+    await page.setViewportSize({width:1366,height:768});
+    assert(await inView('.focus-strip [data-action="plan-from-rec"]'));
+    assert.match(await page.locator('.focus-strip').innerText(),/78\.86/);
+    await page.setViewportSize({width:1440,height:1024});
     await screenshot("02-student-overview.png");
     await nav("records");
     assert.equal(await page.locator(".data-table tbody tr").count(),2);
@@ -55,10 +72,23 @@ const errors = [];
     await page.locator("#modal").waitFor({state:"visible"});
     assert.match(await page.locator("#modal").innerText(),/78\.86/);
     await click('[data-action="plan-from-rec"]');
+    await waitScore("96.00");
+    for (const [level,total] of [[2,"90.29"],[3,"96.00"],[4,"96.00"],[0,"78.86"],[3,"96.00"]]) {
+      await click(`[data-level="${level}"]`);
+      await waitScore(total);
+    }
     await click('[data-action="simulate"]');
-    await page.locator(".score-comparison").waitFor();
-    assert.match(await page.locator(".score-comparison").innerText(),/96\.00/);
+    await waitScore("96.00");
+    await click('#plan-result summary');
+    assert.match(await page.locator('#plan-result').innerText(),/62\.86 → 80\.00/);
     await screenshot("03-growth-simulation.png");
+    for (const width of [360,390,768]) {
+      await page.setViewportSize({width,height:844});
+      assert(await inView(".switch-role"),"Student logout is off-screen");
+      assert(await page.locator('.planner-side,#plan-result').evaluateAll(nodes=>nodes.every(n=>
+        n.getBoundingClientRect().right<=innerWidth && n.scrollWidth<=n.clientWidth+1)));
+    }
+    await page.setViewportSize({width:1440,height:1024});
     await nav("history");
     await click('[data-action="history-recs"]');
     await page.waitForFunction(()=>document.querySelector("#breadcrumb").textContent === "为我推荐");
@@ -75,6 +105,13 @@ const errors = [];
     await page.fill('#modal [name="comment"]',"已核对课程成绩与统计分析成果，支持独立完成任务的三级能力。");
     await click('[form="modal-form"]');
     await page.locator("#modal").waitFor({state:"hidden"});
+    for (const [width,height] of [[360,740],[390,844],[1280,720]]) {
+      await page.setViewportSize({width,height});
+      await nav("portraits");
+      assert(await inView('.switch-role'),"Administrator logout is off-screen");
+      assert(await inView('[data-action="portrait-detail"]'),"Portrait button is off-screen");
+    }
+    await page.setViewportSize({width:1440,height:1024});
     await nav("catalog");
     assert.equal(await page.locator(".catalog-block").count(),4);
     await nav("policies");
@@ -96,7 +133,12 @@ const errors = [];
     await nav("history");
     assert.equal(await page.locator(".timeline-item").count(),2);
     assert.match(await page.locator("#content").innerText(),/0 → 3 级/);
+    await click('#run-comparison summary');
+    await page.locator('#run-comparison .diff-row').filter({hasText:"校园科研机会数据平台"}).waitFor();
+    assert.match(await page.locator("#run-comparison").innerText(),/78\.86 → 96\.00/);
+    await page.setViewportSize({width:1440,height:1240});
     await screenshot("06-portrait-history.png");
+    await page.setViewportSize({width:1440,height:1024});
     await logout();
 
     await demoLogin("mentor_zhang");
@@ -117,7 +159,9 @@ const errors = [];
     await nav("overview");
     const overflow = await page.evaluate(()=>document.documentElement.scrollWidth > innerWidth+1);
     assert.equal(overflow,false,"The mobile page must not overflow horizontally");
+    assert(await inView('.switch-role'),"Mentor logout is off-screen");
     await screenshot("08-mobile-overview.png");
+    await logout();
     assert.deepEqual(errors,[]);
     console.log("Browser checks passed: evidence → review → 96.00 recommendation; simulation; V1/V2 history; scoped mentor access; all roles and mobile layout.");
     console.log(`Screenshots: ${output}`);

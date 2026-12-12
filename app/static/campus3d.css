@@ -1,0 +1,60 @@
+/* Research Compass · 荔园 3D 背景
+   3D 场景由 campus3d.js 渲染到固定画布，卡片改为半透明毛玻璃，让校园在卡片之间与卡片之下透出来。
+   campus-lite（帧率不足时自动降级）会关掉毛玻璃，保证可读性与流畅度。 */
+
+#campus-canvas{
+  position:fixed;top:0;left:224px;width:calc(100% - 224px);height:100vh;z-index:0;
+  display:block;pointer-events:none;
+  background:linear-gradient(180deg,#9cc0e2 0%,#dbe7f0 46%,#d5dbd0 47%,#c6ccbd 100%);
+}
+.main-shell{position:relative}
+main,.page-footer{position:relative;z-index:1}
+
+/* 标题区压一层浅色光晕，保证深色标题在任何取景下都清晰 */
+.campus-on main::before{
+  content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;
+  background:
+    radial-gradient(760px 300px at 10% 0%, rgba(248,247,245,.86), transparent 72%),
+    linear-gradient(180deg, rgba(248,247,245,.42) 0%, rgba(248,247,245,0) 22%);
+}
+.campus-on .card{
+  background:rgba(255,255,255,.74);
+  -webkit-backdrop-filter:blur(14px) saturate(1.15);backdrop-filter:blur(14px) saturate(1.15);
+}
+.campus-on .card.hero{background:
+  radial-gradient(520px 300px at 88% 10%, rgba(255,255,255,.86), transparent 60%),
+  radial-gradient(420px 260px at 6% 122%, rgba(162,174,203,.34), transparent 60%),
+  linear-gradient(120deg,rgba(238,236,233,.82) 0%,rgba(242,240,238,.82) 55%,rgba(243,239,235,.82) 100%)}
+.campus-on .banner{background:rgba(242,240,237,.8);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
+.campus-on .table-wrap{background:rgba(255,255,255,.8);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
+.campus-on .timeline-item{background:rgba(255,255,255,.78);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
+.campus-on .timeline-item.active{background:rgba(246,244,241,.88)}
+.campus-on .next-step{background:rgba(247,245,243,.8)}
+.campus-on .mini-stats div{background:rgba(247,246,244,.82)}
+.campus-on .policy-panel{background:rgba(240,237,234,.82);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
+.campus-on .empty{background:rgba(255,255,255,.45)}
+.campus-on .chip{background:rgba(251,251,250,.8)}
+
+/* 直接压在场景上的区块标题、工具条与页脚：垫一层毛玻璃，保证深色文字可读 */
+.campus-on section:not(.card) > .section-head,
+.campus-on .catalog-title,
+.campus-on .toolbar,
+.campus-on .page-footer{
+  background:rgba(255,255,255,.78);
+  -webkit-backdrop-filter:blur(12px) saturate(1.1);backdrop-filter:blur(12px) saturate(1.1);
+  border:1px solid rgba(233,231,228,.85);
+  border-radius:11px;
+  padding:13px 18px;
+}
+.campus-on section:not(.card) > .section-head{margin:-4px 0 14px}
+.campus-on .toolbar{margin-bottom:18px}
+.campus-on .page-footer{margin:0 18px;padding:16px 20px}
+
+.campus-lite .card{background:rgba(255,255,255,.9);-webkit-backdrop-filter:none;backdrop-filter:none}
+.campus-lite .banner,.campus-lite .table-wrap,.campus-lite .timeline-item,.campus-lite .policy-panel{-webkit-backdrop-filter:none;backdrop-filter:none}
+.campus-lite section:not(.card) > .section-head,.campus-lite .catalog-title,.campus-lite .toolbar,.campus-lite .page-footer{
+  background:rgba(255,255,255,.9);-webkit-backdrop-filter:none;backdrop-filter:none
+}
+
+@media(max-width:1100px){#campus-canvas{left:190px;width:calc(100% - 190px)}}
+@media(max-width:800px){#campus-canvas{left:70px;width:calc(100% - 70px)}}

@@ -1,0 +1,196 @@
+/* Research Compass · 校园插画层（深圳大学元素）
+   只负责外观：登录页与工作台的插画、视差与环境动效。
+   不改变任何结构、数据、请求或交互逻辑。
+   环境循环动效写在这里；进场编排由 scene.js 用 Web Animations API 驱动，
+   因此全页截图不会截到半透明的中间帧。 */
+
+.campus-scene{position:absolute;inset:0;z-index:0;overflow:hidden;pointer-events:none}
+.campus-scene svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+.story-scrim{position:absolute;inset:0;z-index:0;pointer-events:none;
+  background:
+    radial-gradient(115% 72% at 0% 0%,rgba(8,11,27,.93) 0%,rgba(8,11,27,.74) 44%,rgba(8,11,27,.2) 72%,rgba(8,11,27,0) 100%),
+    linear-gradient(180deg,rgba(8,11,27,.4) 0%,rgba(8,11,27,0) 42%)}
+.campus-scene .scene-par{transform:translate(calc(var(--px,0px) * var(--depth,0)),calc(var(--py,0px) * var(--depth,0)))}
+
+/* ---------- 登录页插画：环境动效 ---------- */
+.campus-scene .star{fill:#f4f0ec;animation:sc-twinkle 4.6s ease-in-out infinite;animation-delay:var(--d,0s)}
+@keyframes sc-twinkle{0%,100%{opacity:.22}50%{opacity:.9}}
+.campus-scene .win{fill:#f6d28f;opacity:.2}
+.campus-scene .win.on{opacity:.7;animation:sc-win 5.2s ease-in-out infinite;animation-delay:var(--d,0s)}
+@keyframes sc-win{0%,100%{opacity:.42}50%{opacity:.95}}
+.campus-scene .shimmer{fill:#d6dceb;animation:sc-shimmer 6s ease-in-out infinite;animation-delay:var(--d,0s)}
+@keyframes sc-shimmer{0%,100%{opacity:.07;transform:translateX(-8px)}50%{opacity:.4;transform:translateX(8px)}}
+.campus-scene .firefly{fill:#ffe7ae;animation:sc-float var(--t,8s) ease-in-out infinite;animation-delay:var(--d,0s)}
+@keyframes sc-float{0%,100%{opacity:.12;transform:translate(0,0)}50%{opacity:.85;transform:translate(6px,-16px)}}
+.campus-scene .sway,.heading-art .sway,.hero-art .sway,.login-panel-art .sway{
+  transform-box:fill-box;transform-origin:50% 100%;animation:sc-sway 7.5s ease-in-out infinite}
+.campus-scene .sway-b{animation-duration:9.2s;animation-delay:-2.6s}
+@keyframes sc-sway{0%,100%{transform:rotate(-1.6deg)}50%{transform:rotate(1.8deg)}}
+.campus-scene .compass-spin{transform-box:fill-box;transform-origin:50% 50%;animation:sc-spin 150s linear infinite}
+.campus-scene .compass-needle{transform-box:fill-box;transform-origin:50% 50%;animation:sc-needle 9s ease-in-out infinite}
+@keyframes sc-spin{to{transform:rotate(360deg)}}
+@keyframes sc-needle{0%,100%{transform:rotate(-14deg)}50%{transform:rotate(12deg)}}
+.campus-scene .sun{transform-box:fill-box;transform-origin:50% 50%;animation:sc-pulse 9s ease-in-out infinite}
+@keyframes sc-pulse{0%,100%{opacity:.85;transform:scale(1)}50%{opacity:1;transform:scale(1.06)}}
+.campus-scene .beacon{animation:sc-beacon 2.6s ease-in-out infinite}
+@keyframes sc-beacon{0%,100%{opacity:.3}50%{opacity:1}}
+.campus-scene .roc{animation:sc-glide 36s linear infinite}
+.campus-scene .roc.roc-b{animation-duration:52s;animation-delay:-19s}
+@keyframes sc-glide{
+  0%{transform:translate(-70px,12px);opacity:0}
+  9%{opacity:.85}
+  91%{opacity:.85}
+  100%{transform:translate(370px,-38px);opacity:0}}
+
+/* ---------- 登录页插画：文字 ---------- */
+.motto-text{font:600 25px/1 "Microsoft YaHei UI","Microsoft YaHei",sans-serif;fill:#584839;letter-spacing:5px}
+.seal-text{font:700 15px/1 "Microsoft YaHei UI","Microsoft YaHei",sans-serif;fill:#ffffff;letter-spacing:2px}
+.seal-sub{font:600 8px/1 "Segoe UI",sans-serif;fill:#ffe6d6;letter-spacing:1.4px}
+.wall-caption{font:500 11px/1 "Microsoft YaHei UI","Microsoft YaHei",sans-serif;fill:#6c5e4f;letter-spacing:3px}
+.badge-year{font:700 19px/1 "Segoe UI",sans-serif;fill:#f0c27a;letter-spacing:1px}
+.badge-sub{font:500 10px/1 "Microsoft YaHei UI","Microsoft YaHei",sans-serif;fill:#d0d5e2;letter-spacing:3px}
+
+/* ---------- 登录页右侧：荔枝枝水印 ---------- */
+.login-panel{position:relative;overflow:hidden}
+.login-panel-art{position:absolute;top:0;right:0;width:340px;height:260px;z-index:0;pointer-events:none}
+.login-panel-art svg{width:100%;height:100%;display:block}
+.login-box{position:relative;z-index:1}
+.login-panel-art .sway{transform-origin:100% 0;animation-duration:9s}
+.szu-chip{display:inline-flex;align-items:center;gap:8px;margin-top:16px;padding:5px 13px;position:relative;z-index:1;
+  border:1px solid rgba(255,255,255,.2);border-radius:99px;font-size:11px;letter-spacing:1.8px;color:#d4d9e5;
+  background:rgba(255,255,255,.07)}
+.szu-chip i{width:6px;height:6px;border-radius:50%;background:#cf3350;box-shadow:0 0 0 3px rgba(207,51,80,.28)}
+
+/* ---------- 工作台：页面标题插画 ---------- */
+.page-heading{position:relative}
+.page-heading > div{position:relative;z-index:1}
+.heading-art{flex:0 0 auto;align-self:flex-end;margin-left:auto;width:300px;height:104px;pointer-events:none}
+.heading-art svg{width:100%;height:100%;display:block;overflow:visible}
+.heading-art .sway{transform-origin:100% 0;animation-duration:8.4s}
+.heading-art .h-win{fill:#e6c48a;opacity:.45}
+.heading-art .h-win.on{animation:sc-win 5s ease-in-out infinite;animation-delay:var(--d,0s)}
+
+/* ---------- 工作台：概览主视觉 ---------- */
+.hero-art{flex:0 0 auto;align-self:flex-end;margin:0 -30px -27px 0;width:400px;height:202px;pointer-events:none}
+@media(min-width:1500px){.hero-art{margin:0 -35px -32px 0}}
+.hero-art svg{width:100%;height:100%;display:block;overflow:visible}
+.hero:has(.hero-art) .hero-glyph{display:none}
+.hero-art .sway{animation-duration:7s}
+.hero-art .h-win{fill:#f1d295;opacity:.4}
+.hero-art .h-win.on{animation:sc-win 5s ease-in-out infinite;animation-delay:var(--d,0s)}
+.hero-art .path-grow{stroke-dasharray:100;stroke-dashoffset:0}
+.hero-art .node{transform-box:fill-box;transform-origin:50% 50%;animation:sc-node 3.4s ease-in-out infinite;animation-delay:var(--d,0s)}
+@keyframes sc-node{0%,100%{transform:scale(1)}50%{transform:scale(1.28)}}
+
+/* ---------- 侧栏：文山湖畔 ---------- */
+.sidebar-art{position:absolute;left:0;right:0;bottom:0;height:120px;z-index:-1;overflow:hidden;pointer-events:none;opacity:.55}
+.sidebar-art svg{width:100%;height:100%;display:block}
+.sidebar-art::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(15,19,41,.96) 0%,rgba(15,19,41,0) 52%)}
+.sidebar-art .sway{transform-box:fill-box;transform-origin:50% 100%;animation:sc-sway 8s ease-in-out infinite}
+.sidebar-art .shimmer{fill:#d0d7e8;animation:sc-shimmer 6s ease-in-out infinite;animation-delay:var(--d,0s)}
+.sidebar-art .star{fill:#f4f0ec;animation:sc-twinkle 4.6s ease-in-out infinite;animation-delay:var(--d,0s)}
+.sidebar-art .win{fill:#f6d28f;opacity:.3}
+
+/* ---------- 雷达图：靛蓝能力维度 + 暖金投入维度 ---------- */
+.radar .radar-ring{fill:none;stroke:#e6e3df;stroke-width:1}
+.radar .radar-ring.odd{fill:#f8f7f5}
+.radar .radar-spoke{stroke:#e6e3df;stroke-width:1}
+.radar .radar-shape{fill:#27347326;stroke:#273473;stroke-width:2;stroke-linejoin:round}
+.radar .radar-dot{fill:#273473;stroke:#ffffff;stroke-width:1.4}
+.radar .radar-dot.input{fill:#b69254}
+.radar .radar-label{fill:#8a8681}
+.radar .radar-label.input{fill:#a08f76}
+.radar .radar-value{font-weight:650;fill:#273473}
+.radar .radar-value.input{fill:#a8823f}
+
+/* ---------- 荔枝红点缀 ---------- */
+.brand-mark{color:#f3c9cf}
+.sidebar .brand-mark{color:#f3c9cf}
+
+/* ---------- 响应式 ---------- */
+@media(max-width:1100px){
+  .heading-art{width:236px;height:82px}
+  .hero-art{width:216px;height:110px}
+}
+@media(max-width:800px){
+  .heading-art,.hero-art,.sidebar-art,.login-panel-art,.story-scrim{display:none}
+}
+
+/* ---------- 登录页：小互动（点荔枝会掉） ---------- */
+.campus-scene .lychee,.campus-scene .compass,.campus-scene .badge-1983,.campus-scene .seal{pointer-events:auto;cursor:pointer}
+.campus-scene .lychee-hit,.campus-scene .compass-hit,.campus-scene .badge-hit{pointer-events:all}
+.campus-scene .lychee-body,.campus-scene .lychee-drop,.campus-scene .badge-1983,.campus-scene .seal{transform-box:fill-box;transform-origin:50% 50%}
+.campus-scene .lychee-body{transition:opacity .2s}
+.campus-scene .cluster{transform-box:fill-box;transform-origin:50% 0%}
+.campus-scene .lychee-stem{transform-box:fill-box;transform-origin:0% 100%}
+.pluck-hint{opacity:0}
+.pluck-hint text{font:500 12px/1 "Microsoft YaHei UI","Microsoft YaHei",sans-serif;fill:#eef1f8;letter-spacing:2px}
+.pluck-hint-bg{fill:rgba(8,11,27,.74);stroke:rgba(255,255,255,.22)}
+/* ---------- 背景纹理：主页 ---------- */
+.main-shell{background:
+  radial-gradient(900px 520px at 100% -8%,#27347312 0%,transparent 62%),
+  radial-gradient(760px 480px at -6% 104%,#cf33500d 0%,transparent 64%),
+  radial-gradient(#1a1e3210 1px,transparent 1.3px) 0 0/24px 24px,
+  var(--bg)}
+
+/* ---------- 3D 倾斜卡片 ---------- */
+[data-tilt]{transition:transform .4s cubic-bezier(.16,1,.3,1),box-shadow .3s;will-change:transform}
+.login-box[data-tilt]{transform:perspective(1200px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg))}
+.login-box[data-tilt]::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;opacity:0;transition:opacity .35s;
+  background:radial-gradient(340px 240px at var(--gx,50%) var(--gy,0%),#2734731c 0%,transparent 72%)}
+.login-box[data-tilt]:hover::after{opacity:1}
+.metric{position:relative}
+.metric[data-tilt]{transform:perspective(1200px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg))}
+.metric[data-tilt]:hover{transform:perspective(1200px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg)) translateY(-2px);
+  box-shadow:0 16px 34px #181f3916}
+
+/* ---------- 主页：快捷入口 ---------- */
+.quick-links{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:14px 0 0}
+.quick-title{font-size:11px;font-weight:650;letter-spacing:2.1px;color:var(--muted);margin-right:2px}
+.quick-link{display:inline-flex;align-items:center;gap:8px;padding:9px 15px;border:1px solid var(--line);border-radius:99px;
+  background:#fff;color:var(--ink);font-size:12px;font-weight:600;line-height:1.5;
+  transition:transform .18s,box-shadow .18s,border-color .18s,color .18s}
+.quick-link span{color:var(--green);transition:transform .18s}
+.quick-link:hover{border-color:#7d85a9;box-shadow:0 8px 20px #181f3912;transform:translateY(-1px);color:var(--green)}
+.quick-link:hover span{transform:translateX(3px)}
+
+/* ---------- 登录页：特性标签与演示说明 ---------- */
+.story-chips{display:flex;gap:9px;flex-wrap:wrap;margin-top:26px;position:relative;z-index:1}
+.story-chips span{border:1px solid #ffffff26;background:#0b1024a8;border-radius:99px;padding:6px 14px;
+  font-size:11px;letter-spacing:1.2px;color:#d4d9e5;backdrop-filter:blur(6px)}
+.login-help{margin-top:20px;border-top:1px solid var(--line);padding-top:14px}
+.help-toggle{border:0;background:none;padding:0;color:var(--green);font-size:12px;font-weight:600;display:inline-flex;gap:6px;align-items:center}
+.help-toggle span{transition:transform .2s}
+.help-toggle[aria-expanded="true"] span{transform:rotate(180deg)}
+.help-panel{margin-top:10px;display:grid;gap:7px;font-size:11px;color:var(--muted);line-height:1.7}
+.help-panel[hidden]{display:none}
+.help-panel b{color:var(--ink);margin-right:6px}
+/* ---------- 照片 ---------- */
+.avatar.has-photo{padding:0;overflow:hidden;font-size:0;width:38px;height:38px}
+.avatar.has-photo img{width:100%;height:100%;object-fit:cover;border-radius:50%;display:block}
+.avatar.large.has-photo{width:48px;height:48px}
+.hero-id{display:flex;align-items:center;gap:12px;margin-bottom:12px}
+.hero-id .eyebrow{margin-bottom:0}
+.hero-avatar{width:44px;height:44px;border-radius:50%;object-fit:cover;display:block;background:#eef0f6;
+  box-shadow:0 0 0 3px #ffffff,0 6px 16px #181f3926}
+.cover-wrap{position:relative;margin:-22px -22px 24px}
+/* 使用既有封面中段的图案，名称仅在正文呈现，改名后不会带出旧标题。 */
+.card-cover{display:block;width:100%;aspect-ratio:3.5/1;object-fit:cover;object-position:center 40%;border-radius:13px 13px 0 0;background:#eef0f6}
+.cover-kind{position:absolute;left:22px;top:50%;transform:translateY(-50%);color:white;letter-spacing:2px;font-size:14px;font-weight:600}
+.cover-owner{position:absolute;right:16px;bottom:-18px;width:46px;height:46px;border-radius:50%;object-fit:cover;
+  border:3px solid #ffffff;box-shadow:0 6px 16px #181f3926;background:#ffffff}
+
+/* ---------- 侧栏：成长有迹可循（真实快捷入口） ---------- */
+button.sidebar-note{display:block;width:calc(100% - 20px);text-align:left;color:inherit;font:inherit;background:none;cursor:pointer;
+  transition:border-color .2s,background .2s,transform .2s}
+button.sidebar-note:hover{border-color:#ffffff38;background:#ffffff0d;transform:translateY(-1px)}
+button.sidebar-note:focus-visible{outline:2px solid #ffffff66;outline-offset:2px}
+/* ---------- 无障碍与静帧 ---------- */
+@media (prefers-reduced-motion:reduce){
+  .campus-scene *,.heading-art *,.hero-art *,.sidebar-art *,.login-panel-art *{animation:none!important;transition:none!important}
+  .campus-scene .lychee,.campus-scene .compass,.campus-scene .badge-1983,.campus-scene .seal{pointer-events:none!important;cursor:default}
+}
+.motion-still .campus-scene *,.motion-still .heading-art *,.motion-still .hero-art *,
+.motion-still .sidebar-art *,.motion-still .login-panel-art *{animation:none!important}
+.motion-still .campus-scene .lychee,.motion-still .campus-scene .compass,
+.motion-still .campus-scene .badge-1983,.motion-still .campus-scene .seal{pointer-events:none;cursor:default}

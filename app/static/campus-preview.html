@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>荔园 3D 背景预览 · Research Compass</title>
+  <link rel="stylesheet" href="/static/campus3d.css">
+  <style>
+    html,body{margin:0;height:100%;overflow:hidden;background:#dfe8ee}
+    #campus-canvas.standalone{left:0;width:100vw;height:100vh}
+    .tip{position:fixed;left:16px;bottom:14px;z-index:2;font:12px/1.6 "Microsoft YaHei",sans-serif;color:#273473;
+      background:rgba(255,255,255,.78);border:1px solid #e6e3df;border-radius:9px;padding:7px 12px}
+    .tip select{font:inherit;color:inherit;margin-left:6px}
+  </style>
+</head>
+<body>
+  <p class="tip">荔园 3D 背景预览 · 汇智楼（图书馆南馆）· 时光广场日晷 · 荔枝林 · 杜鹃山
+    <label>时刻<select id="time">
+      <option value="8">8:00</option>
+      <option value="12">12:00</option>
+      <option value="14.5" selected>14:30</option>
+      <option value="16.5">16:30</option>
+      <option value="17.4">17:24</option>
+    </select></label>
+  </p>
+  <script>
+    // 预览页的时刻选择：切换后带着 ?time= 重新加载，场景与日晷晷影按该时刻重算
+    const select = document.getElementById("time");
+    const params = new URLSearchParams(location.search);
+    const raw = params.get("time");
+    if (raw) {
+      if (![...select.options].some(option => option.value === raw)) {
+        const extra = document.createElement("option");
+        extra.value = raw;
+        extra.textContent = raw;
+        select.appendChild(extra);
+      }
+      select.value = raw;
+    }
+    select.addEventListener("change", () => {
+      params.set("time", select.value);
+      location.search = params.toString();
+    });
+  </script>
+  <script type="module" src="/static/campus3d.js"></script>
+</body>
+</html>

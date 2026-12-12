@@ -14,7 +14,7 @@ WITH abilities AS (
     SELECT rp.policy_id, rp.version_code, rp.ability_weight, rp.interest_weight
     FROM recommendation_policy rp WHERE rp.policy_id = p_policy_id
 ), matches AS (
-    SELECT rt.target_id, rt.target_kind, rt.headline, p.version_code,
+    SELECT rt.target_id, rt.target_kind, rt.headline, rt.summary, rt.deadline, p.version_code,
            p.ability_weight, p.interest_weight,
            round(100 * sum(tr.importance * least(COALESCE(a.level,0) / tr.required_level,1))
                  / sum(tr.importance), 2) AS ability_score,
@@ -40,6 +40,7 @@ SELECT m.target_id, m.ability_score, m.interest_score,
        round(m.ability_score * m.ability_weight + m.interest_score * m.interest_weight,2),
        jsonb_build_object(
            'headline', m.headline, 'target_kind', m.target_kind,
+           'summary', m.summary, 'deadline', m.deadline,
            'policy_version', m.version_code, 'ability_weight', m.ability_weight,
            'interest_weight', m.interest_weight, 'requirements', m.requirements
        )

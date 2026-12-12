@@ -39,6 +39,12 @@ PostgreSQL 数据、临时文件、日志、pgAdmin 配置与桌面缓存均位�
 
 当前项目数据库已经完成以上初始化，无需再次导入。日常查看使用 [06-demo-queries.sql](../database/06-demo-queries.sql)。
 
+### 既有数据库升级
+
+本机已在同一事务中更新两个函数，原有业务数据保持不变。为其他已安装的旧库升级时，在 pgAdmin 4 的查询工具里仅选中并执行 [02-objects.sql](../database/02-objects.sql) 中的 `CREATE OR REPLACE FUNCTION compass.fn_create_profile_snapshot` 和 [03-recommendation.sql](../database/03-recommendation.sql) 中的 `CREATE OR REPLACE FUNCTION compass.fn_score_profile` 两段完整定义，每段从 CREATE 到函数末尾的双美元符结束。保留表、触发器以及原有快照。
+
+新快照额外保存 `catalog_size` 与 `axis_version`，新评分解释包括生成时的简介与截止时间。旧版本缺少这些字段时由界面明确提示。用 [演示查询](../database/06-demo-queries.sql) 中的“核对同一课题”语句比较林予安的各版得分。只做试算时，查询结果行数保持不变。
+
 ## 评分与演示场景
 
 演示数据包含 5 名学生、3 位导师、9 个推荐对象，覆盖全部 23 张表。人物、项目和竞赛资料均为课程演示构造，不代表真实能力评估。

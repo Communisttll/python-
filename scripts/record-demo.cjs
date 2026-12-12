@@ -12,11 +12,11 @@ const timeline = [];
 
 (async()=>{
   await fs.mkdir(out,{recursive:true});
-  const context=await chromium.launchPersistentContext(path.join(runtime,"profile"),{
+  const context=await chromium.launchPersistentContext("",{
     executablePath:process.env.COMPASS_BROWSER || "C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe",
     headless:true,viewport:{width:1440,height:900},locale:"zh-CN",timezoneId:"Asia/Shanghai",
     env:{...process.env,TEMP:path.join(root,".runtime","tmp"),TMP:path.join(root,".runtime","tmp"),APPDATA:path.join(runtime,"roaming"),LOCALAPPDATA:path.join(runtime,"local")},
-    args:["--no-first-run","--disable-breakpad","--disable-crash-reporter",`--disk-cache-dir=${path.join(runtime,"cache")}`,`--crash-dumps-dir=${path.join(runtime,"crash")}`]
+    args:["--no-first-run","--disable-breakpad","--disable-crash-reporter","--disk-cache-size=1024","--disable-gpu-shader-disk-cache"]
   });
   const page=context.pages()[0]; page.setDefaultTimeout(10000);
   const encoder=await context.newPage();
@@ -56,29 +56,57 @@ const timeline = [];
   const caption=async(title,detail)=>page.evaluate(({title,detail})=>{
     let node=document.querySelector("#video-caption");
     if(!node){node=document.createElement("div");node.id="video-caption";node.setAttribute("popover","manual");document.body.append(node);}
-    node.style.cssText="position:fixed;inset:auto 24px 20px 24px;margin:0;width:calc(100% - 48px);border:1px solid #93b8a655;border-radius:12px;padding:13px 22px;background:#123d37f5;color:white;box-shadow:0 5px 28px #143b3730;font:14px/1.7 'Microsoft YaHei UI','Microsoft YaHei',sans-serif;pointer-events:none";
+    node.style.cssText="position:fixed;inset:auto 24px 20px 24px;margin:0;width:calc(100% - 48px);border:1px solid #b1bed355;border-radius:12px;padding:13px 22px;background:#172143f7;color:white;box-shadow:0 5px 28px #202d4930;font:14px/1.7 'Microsoft YaHei UI','Microsoft YaHei',sans-serif;pointer-events:none";
     node.replaceChildren(); const heading=document.createElement("strong"),body=document.createElement("span");
-    heading.style.cssText="font-size:16px;margin-right:20px;color:#d3e8ad";heading.textContent=title;
+    heading.style.cssText="font-size:16px;margin-right:20px;color:#f6d497";heading.textContent=title;
     body.textContent=detail;node.append(heading,body);
     if(node.matches(":popover-open")) node.hidePopover(); node.showPopover();
   },{title,detail});
   const stage=async(title,detail,action,seconds)=>{
-    const time=(Date.now()-started)/1000; timeline.push({time:Number(time.toFixed(2)),title,detail});
-    console.log(`SCENE ${Math.round(time)}s ${title}`);
-    await action(); await caption(title,detail); await sleep(seconds*1000);
+    console.log(`SCENE ${Math.round((Date.now()-started)/1000)}s ${title}`);
+    await action();
+    await caption(title,detail);
+    timeline.push({time:Number(((Date.now()-started)/1000).toFixed(2)),title,detail});
+    await sleep(seconds*1000);
   };
   const diagram=(await fs.readFile(path.join(root,"diagrams","00-cdm-core.svg"))).toString("base64");
+  async function showScores() {
+    const response=await page.request.get(`${base}/_demo/score-check`);
+    const {query,rows}=await response.json();
+    if(rows.length!==2 || rows[0].total_score!==78.86 || rows[1].total_score!==96) throw Error("Unexpected historical scores");
+    await page.setContent(`<html lang="zh-CN"><body style="margin:0;font-family:'Microsoft YaHei UI',sans-serif;background:#f4f6fb;color:#192145;padding:65px 95px">
+      <style>h1{font-size:39px;margin:12px 0}p{font-size:19px;color:#455477}pre{background:#1a2344;color:#fff;padding:30px 40px;font:22px/1.65 Consolas,monospace;border-radius:18px;margin:35px 0}table{border-collapse:collapse;width:100%;background:white;font-size:22px;text-align:center}td,th{border-bottom:1px solid #dce1ee;padding:20px}th{color:#455477;font-size:18px;font-weight:500}td:nth-child(5){font-weight:700;color:#263473;background:#f9f0de}</style>
+      <div style="letter-spacing:2px;color:#405083">RESEARCH COMPASS　/　POSTGRESQL</div>
+      <h1>从数据库核对两次正式推荐</h1><p>林予安　·　校园科研机会数据平台　·　隔离演示库实查</p>
+      <pre></pre><table><thead><tr><th>画像</th><th>机会排名</th><th>能力原始分</th><th>兴趣原始分</th><th>总匹配分</th><th>策略版本</th></tr></thead><tbody></tbody></table>
+      <p>在 pgAdmin 4 中运行 database/06-demo-queries.sql 可复核。试算没有生成推荐批次。</p></body></html>`);
+    await page.evaluate(({query,rows})=>{
+      document.querySelector("pre").textContent=query;
+      for(const r of rows) {
+        const tr=document.querySelector("tbody").insertRow();
+        for(const item of ["V"+r.version_no,r.rank_no,r.ability_score.toFixed(2),r.interest_score.toFixed(2),r.total_score.toFixed(2),r.policy_version]) tr.insertCell().textContent=item;
+      }
+    },{query,rows});
+  }
+  const testLevel=async (level,total)=>{
+    await click(`[data-level="${level}"]`);
+    await page.locator("#plan-result:not([aria-busy]) .after strong").filter({hasText:total}).waitFor();
+  };
   try {
     await stage("科研导航 · 学生画像与科研推荐系统","选题 12｜23 个实体、34 条关系｜PostgreSQL + pgAdmin 4",async()=>{
-      await page.setContent(`<html lang="zh-CN"><body style="margin:0;background:#f5f7f5;color:#19332f;font:18px 'Microsoft YaHei UI',sans-serif;padding:42px 70px"><span style="letter-spacing:3px;color:#24766a;font-size:13px">RESEARCH COMPASS / DATABASE COURSE DESIGN</span><h1 style="font-size:42px;margin:15px 0 10px">从能力证据，找到下一步。</h1><p style="color:#778682;margin:10px 0">学生完善经历 → 管理员审核 → 可解释推荐 → 成长试算 → 按范围授权</p><div style="height:585px;background:white;border:1px solid #dce6de;border-radius:15px;margin-top:28px;padding:15px"><img alt="核心业务 E-R 图" src="data:image/svg+xml;base64,${diagram}" style="width:100%;height:100%;object-fit:contain"></div></body></html>`);
+      await page.setContent(`<html lang="zh-CN"><body style="margin:0;background:#f4f6fb;color:#192145;font:18px 'Microsoft YaHei UI',sans-serif;padding:42px 70px"><span style="letter-spacing:3px;color:#405083;font-size:13px">RESEARCH COMPASS / DATABASE COURSE DESIGN</span><h1 style="font-size:42px;margin:15px 0 10px">从能力证据，找到下一步。</h1><p style="color:#505a70;margin:10px 0">学生完善经历 → 管理员审核 → 可解释推荐 → 成长试算 → 按范围授权</p><div style="height:520px;background:white;border:1px solid #dce1ee;border-radius:15px;margin-top:28px;padding:15px"><img alt="核心业务 E-R 图" src="data:image/svg+xml;base64,${diagram}" style="width:100%;height:100%;object-fit:contain"></div></body></html>`);
     },9);
     await stage("01 / 三类角色","学生发现机会，导师发布方向，管理员维护可信的能力材料。",async()=>{
       await page.goto(base);await page.locator("#login-screen").waitFor({state:"visible"});
     },7);
-    await stage("02 / 有证据的能力画像","四类已审核能力形成画像；待审核的统计能力暂不计入正式评分。",async()=>{
+    await stage("02 / 从成长概览找到方向","已申报的统计能力正在审核，目标课题在 9 个机会里排第 2。",async()=>{
       await login("student_lin");
+      await page.locator("html.campus-on,html.campus-fallback").waitFor({state:"attached"});
     },7);
-    await stage("03 / 推荐从真实画像出发","同一画像匹配导师、课题和竞赛；当前目标课题得分为 78.86。",async()=>{
+    await stage("02B / 八维画像","四项能力与四项投入分开展示，正式推荐按每个机会的具体要求计算。",async()=>{
+      await page.locator(".radar").evaluate(n=>n.scrollIntoView({block:"center",behavior:"instant"}));
+    },6);
+    await stage("03 / 推荐从真实画像出发","同一画像匹配导师、课题和竞赛。当前目标课题得分为 78.86。",async()=>{
       await page.locator(".overview-recs").scrollIntoViewIfNeeded();
     },7);
     await stage("04 / 完善课程经历","添加概率统计课程成绩，为能力申报提供可以核对的来源。",async()=>{
@@ -98,11 +126,17 @@ const timeline = [];
       await page.locator("#modal .detail-score").waitFor();
       await page.locator(".match-row").filter({hasText:"统计分析"}).locator("summary").click();
     },9);
-    await stage("07 / 成长路线试算","假设统计分析达到三级：得分 78.86 → 96.00，排名 2 → 1。",async()=>{
-      await click('[data-action="plan-from-rec"]');await click('[data-action="simulate"]');await page.locator(".score-comparison").waitFor();
-    },12);
-    await stage("08 / 先判断准备方向，再提交真实材料","试算复用正式评分公式，仅计算假设结果，不写回能力、快照或推荐批次。",async()=>{
-      await page.locator(".improvement").scrollIntoViewIfNeeded();
+    await stage("06B / 先试算 2 级","只调整统计分析，匹配分变为 90.29，仍排第 2。",async()=>{
+      await click('[data-action="plan-from-rec"]');
+      await page.locator("#plan-result:not([aria-busy]) .after strong").filter({hasText:"96.00"}).waitFor();
+      await testLevel(2,"90.29");
+    },6);
+    await stage("07 / 成长路线试算","统计分析达到 3 级，匹配分从 78.86 提升至 96.00，机会排名从第 2 升至第 1。",async()=>{
+      await testLevel(3,"96.00");
+      await click("#plan-result .score-notes summary");
+    },10);
+    await stage("08 / 超过要求还会加分吗？","提高到 4 级仍得 96.00。单项达到目标后按满额计算，试算不写入正式画像。",async()=>{
+      await testLevel(4,"96.00");
     },7);
     await stage("09 / 学生掌握资料开放范围","分别授权画像摘要、课程、竞赛和科研经历，也可设置到期时间。",async()=>{
       await nav("grants");await click('[data-action="grant"][data-id="1"]');
@@ -113,7 +147,7 @@ const timeline = [];
       await page.fill('#modal [name="comment"]',"已核对课程成绩与统计分析成果，支持独立完成任务的三级能力。");
     },9);
     await save();
-    await stage("11 / 策略有版本，反馈可观察","默认能力 80% + 兴趣 20%；浏览和兴趣反馈用于观察，历史策略保留。",async()=>{
+    await stage("11 / 策略有版本，反馈可观察","默认能力 80% + 兴趣 20%。浏览和兴趣反馈用于观察，历史策略保留。",async()=>{
       await nav("policies");
     },8);
     await logout();
@@ -121,9 +155,14 @@ const timeline = [];
       await login("student_lin");await nav("recommendations");await click('[data-action="generate"]');
       await page.getByText("画像 V2",{exact:false}).first().waitFor();
     },10);
-    await stage("13 / 保存每一次成长","V2 与 V1 对比：统计能力从未审核的 0 级变为已审核的 3 级。",async()=>{
+    await stage("13 / 保存每一次成长","统计分析通过 3 级审核。专业技能新增一项，平均等级随之变化。",async()=>{
       await nav("history");
-    },8);
+    },6);
+    await stage("13B / 对照两版推荐","同一份策略之下，逐项比较课题得分。旧版保留生成时的证据和要求。",async()=>{
+      await click("#run-comparison summary");
+      await page.locator("#run-comparison .diff-row").first().waitFor();
+      await page.locator("#run-comparison").evaluate(n=>n.scrollIntoView({block:"center",behavior:"instant"}));
+    },7);
     await stage("14 / 历史评分仍可追溯","回看 V1 的推荐，仍保留原来的 78.86 和当时的标签、权重与能力差距。",async()=>{
       await page.locator(".timeline-item").filter({hasText:"V1"}).click();await click('[data-action="history-recs"]');
       await page.waitForFunction(()=>document.querySelector("#breadcrumb").textContent === "为我推荐");
@@ -132,6 +171,8 @@ const timeline = [];
     await close();await logout();
     await stage("15 / 导师按授权范围查看","张老师仅获画像摘要与课程授权，界面不会开放该学生的竞赛和科研经历。",async()=>{
       await login("mentor_zhang");await nav("students");await click('[data-action="student-detail"][data-id="1"]');await page.locator("#modal .scope-title").waitFor();
+      await sleep(2700);
+      await page.locator("#modal .scope-title").first().evaluate(n=>n.scrollIntoView({block:"center",behavior:"instant"}));
     },9);
     await close();await logout();
     await stage("16 / 授权可随时撤销","取消向张老师开放的范围并保存，撤销立即生效。",async()=>{
@@ -151,7 +192,8 @@ const timeline = [];
     await stage("19 / 从模型到实际运行","原生 CDM/LDM/PDM、23 张表、34 条外键、3 个视图、1 个审核触发器、4 个函数。",async()=>{
       await nav("overview");
     },7);
-    await stage("科研导航 / 成长有迹可循","7 组数据库业务测试及浏览器完整流程通过。演示使用独立测试库，正式库保留初始状态。",async()=>{},7);
+    await stage("20 / 在 PostgreSQL 中验证","排名视图展示每个批次的得分和策略。两次正式推荐之间的试算没有留下额外版本。",showScores,12);
+    await stage("科研导航 / 成长有迹可循","15 项数据库测试、9 项应用测试及浏览器流程通过。演示全程使用隔离数据库。",async()=>{},5);
     clearInterval(timer);while(busy) await sleep(50);await capture();
     if(captureError) throw captureError;
     const encoded=await encoder.evaluate(async()=>{

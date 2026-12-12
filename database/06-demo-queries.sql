@@ -19,6 +19,13 @@ SELECT jsonb_pretty(explanation_data)
 FROM compass.v_ranked_recommendations
 WHERE student_id=1 AND target_id=201 ORDER BY run_id DESC LIMIT 1;
 
+-- 核对同一课题的历次正式得分。试算不增加行。
+SELECT version_no, rank_no, ability_score, interest_score, total_score,
+       explanation_data ->> 'policy_version' AS policy_version
+FROM compass.v_ranked_recommendations
+WHERE student_id = 1 AND target_id = 201
+ORDER BY version_no;
+
 -- 历史画像、策略和推荐批次的关系。
 SELECT ps.student_id,ps.version_no,r.run_id,p.version_code,r.generated_at
 FROM compass.recommendation_run r

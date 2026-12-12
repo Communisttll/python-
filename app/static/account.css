@@ -1,0 +1,60 @@
+/* Research Compass · 账户信息页 */
+
+/* 主页「更新个人介绍」已并入账户信息页 */
+.page-heading .actions [data-action="student-bio"]{display:none}
+
+/* 顶栏头像：可点击进入账户信息 */
+#user-avatar{cursor:pointer;transition:box-shadow .2s,transform .2s}
+#user-avatar:hover{box-shadow:0 0 0 3px #2734731f;transform:translateY(-1px)}
+#user-avatar:focus-visible{outline:2px solid #27347366;outline-offset:2px}
+
+/* 文件选择框必须真正隐藏：style.css 的 input:not([type=checkbox]) 会盖掉 hidden 属性 */
+.acc-file{display:none!important}
+
+.acc-loading{padding:70px 20px;text-align:center;color:var(--muted);font-size:12px}
+.acc-error{max-width:520px;margin:30px auto;text-align:center}
+.acc-error p{margin:10px 0 18px;color:var(--muted);font-size:12px}
+.acc-error .actions{justify-content:center}
+
+.acc-layout{display:grid;grid-template-columns:300px minmax(0,1fr);gap:18px;align-items:start}
+.acc-side{position:relative;overflow:hidden;text-align:center;padding:0 24px 24px}
+.acc-side::before{content:"";position:absolute;inset:0 0 auto;height:104px;
+  background:linear-gradient(135deg,#161b39,#273473 55%,#3f4d8a)}
+.acc-avatar{position:relative;margin:46px auto 0;width:128px;height:128px}
+.acc-avatar-img{width:128px;height:128px;border-radius:50%;object-fit:cover;display:block;background:#eef0f6;
+  border:4px solid #ffffff;box-shadow:0 14px 30px #181f3926;transition:transform .25s}
+.acc-avatar:hover .acc-avatar-img{transform:scale(1.02)}
+.acc-avatar.drag .acc-avatar-img{outline:2px dashed #273473;outline-offset:6px}
+.acc-avatar-btn{position:absolute;left:50%;bottom:-12px;transform:translateX(-50%);white-space:nowrap;
+  border:1px solid var(--line);background:#ffffff;color:var(--green);border-radius:99px;padding:6px 15px;
+  font-size:11px;font-weight:600;box-shadow:0 6px 16px #181f3914;
+  transition:transform .18s,box-shadow .18s,border-color .18s}
+.acc-avatar-btn:hover{transform:translateX(-50%) translateY(-1px);border-color:#7d85a9;box-shadow:0 10px 22px #181f391c}
+.acc-identity{margin-top:30px}
+.acc-identity h2{font-size:20px;letter-spacing:-.3px}
+.acc-identity .badge{margin-top:9px}
+.acc-meta{margin:22px 0 0;display:grid;gap:11px;text-align:left;border-top:1px solid var(--line);padding-top:18px}
+.acc-meta div{display:flex;justify-content:space-between;gap:12px;font-size:11px}
+.acc-meta dt{color:var(--muted)}
+.acc-meta dd{margin:0;font-weight:600;color:var(--ink)}
+.acc-tip{margin-top:16px;font-size:10px;color:#a09c98;line-height:1.75}
+
+.acc-main{padding:26px 28px}
+.acc-section{padding-bottom:22px;margin-bottom:22px;border-bottom:1px solid var(--line)}
+.acc-section-head{margin-bottom:16px}
+.acc-section-head h3{font-size:15px}
+.acc-section-head p{font-size:11px;color:var(--muted);margin-top:5px}
+.acc-form .form-grid{gap:16px}
+.acc-form input:disabled{background:#f7f6f5;color:#a09c98;cursor:not-allowed}
+.acc-bio{display:block}
+.acc-bio textarea{min-height:120px;line-height:1.8}
+.acc-count{margin-top:8px;text-align:right;font-size:10px;color:#a09c98}
+.acc-actions{display:flex;align-items:center;gap:12px;margin-top:22px;flex-wrap:wrap}
+.acc-status{font-size:11px;color:var(--muted)}
+.acc-status.error{color:var(--red)}
+
+@media(max-width:800px){
+  .acc-layout{grid-template-columns:1fr}
+  .acc-main{padding:22px 18px}
+  .acc-avatar,.acc-avatar-img{width:104px;height:104px}
+}

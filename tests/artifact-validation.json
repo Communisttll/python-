@@ -1,9 +1,39 @@
 {
   "video": "research-compass-demo.mp4",
-  "duration": 167.423067,
+  "duration": 198.590067,
   "width": 1440,
   "height": 900,
-  "sampled_frames": 5,
+  "sampled_frames": 7,
+  "samples": [
+    {
+      "title": "科研导航 · 学生画像与科研推荐系统",
+      "time": 2.04
+    },
+    {
+      "title": "07 / 成长路线试算",
+      "time": 70.57
+    },
+    {
+      "title": "10 / 管理员核对证据",
+      "time": 95.08
+    },
+    {
+      "title": "13B / 对照两版推荐",
+      "time": 129.01
+    },
+    {
+      "title": "15 / 导师按授权范围查看",
+      "time": 147.31
+    },
+    {
+      "title": "17 / 撤销后，导师无法继续查看",
+      "time": 162.29
+    },
+    {
+      "title": "20 / 在 PostgreSQL 中验证",
+      "time": 184.44
+    }
+  ],
   "mobile_logout": "passed",
   "mobile_overflow": false
 }

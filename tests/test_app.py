@@ -100,6 +100,12 @@ class ApplicationFlowTests(unittest.TestCase):
         target = self.target(result)
         self.assertEqual((target["before_score"], target["total_score"]), (78.86, 96))
         self.assertEqual((target["before_rank"], target["after_rank"]), (2, 1))
+        for level, (total, rank) in enumerate([(78.86, 2), (84.57, 2), (90.29, 2), (96, 1), (96, 1), (96, 1)]):
+            trial = self.request(student, "POST", "/student/simulate",
+                                 {"basis": result["basis"], "overrides": {"3": level}})
+            item = self.target(trial)
+            self.assertFalse(trial["updated"])
+            self.assertEqual((item["total_score"], item["after_rank"]), (total, rank))
         self.assertEqual(before_counts, counts(self.database))
         self.assertEqual(before, self.request(student, "GET", "/student/workspace"))
 
@@ -163,6 +169,44 @@ class ApplicationFlowTests(unittest.TestCase):
         self.assertEqual(self.target(historical)["total_score"], 78.86)
         self.request(admin, "PUT", f'/admin/accounts/{new["account_id"]}/status', {"status": "disabled"})
         self.request(fresh, "GET", "/student/workspace", status=401)
+
+    def test_08_plan_reloads_live_requirements_and_protects_history(self):
+        student, mentor = (self.client(n) for n in ("student_lin", "mentor_zhang"))
+        before = self.request(student, "POST", "/student/simulate")
+        current = self.target(self.request(student, "GET", "/student/recommendations"))
+        project = self.target({"items": self.request(mentor, "GET", "/mentor/workspace")["targets"]})
+        for row in project["requirements"]:
+            if row["tag_id"] == 3:
+                row["required_level"] = 5
+        project.update(headline="改名后的课题", summary="升级统计要求", source_id=project["project_id"])
+        self.request(mentor, "PUT", "/targets/201", project)
+        refreshed = self.request(student, "POST", "/student/simulate",
+                                 {"basis": before["basis"], "overrides": {"3": 3}})
+        self.assertTrue(refreshed["updated"])
+        self.assertEqual(refreshed["changes"], [])
+        self.assertEqual(self.target(refreshed)["explanation_data"]["headline"], project["headline"])
+        result = self.request(student, "POST", "/student/simulate",
+                              {"basis": refreshed["basis"], "overrides": {"3": 3}})
+        self.assertEqual(self.target(result)["total_score"], 89.14)
+        historical = self.target(self.request(student, "GET", "/student/recommendations"))
+        self.assertEqual(historical["summary"], current["summary"])
+        self.assertEqual(historical["explanation_data"], current["explanation_data"])
+        self.request(mentor, "PUT", "/targets/201", {**project, "deadline": "2020-01-01"})
+        expired = self.request(student, "POST", "/student/simulate", {"basis": result["basis"]})
+        self.assertTrue(expired["updated"])
+        self.assertNotIn(201, [i["target_id"] for i in expired["items"]])
+        self.assertFalse(self.target(self.request(student, "GET", "/student/recommendations"))["available"])
+
+    def test_09_history_keeps_catalog_size_after_a_new_tag(self):
+        student, admin = self.client("student_lin"), self.client("admin")
+        v1 = self.request(student, "GET", "/student/workspace")["snapshots"][0]["snapshot_data"]
+        self.assertEqual((v1["axis_version"], v1["catalog_size"]), (1, 12))
+        self.request(admin, "POST", "/admin/tags", {"category_id": 2, "tag_code": "EXTRA",
+                     "tag_name": "新增技能", "description": "测试历史分母"})
+        self.request(student, "POST", "/student/recommendations")
+        v2, old = self.request(student, "GET", "/student/workspace")["snapshots"]
+        self.assertEqual(v2["snapshot_data"]["catalog_size"], 13)
+        self.assertEqual(old["snapshot_data"], v1)
 
 
 if __name__ == "__main__":

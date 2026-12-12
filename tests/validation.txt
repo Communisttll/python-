@@ -1,7 +1,25 @@
-pg_ctl: server is running (PID: 37460)
-D:/Program Files (x86)/PostgreSQL/bin/postgres.exe "-D" "D:/SQL/research-compass/.runtime/pgdata" "-p" "55433" "-h" "127.0.0.1"
-Project PostgreSQL: 127.0.0.1:55433 / research_compass / compass_owner
-All database files: D:\SQL\research-compass\.runtime\pgdata
+test_01_object_inventory (__main__.DatabaseObjectTests.test_01_object_inventory) ... ok
+test_02_check_constraints (__main__.DatabaseObjectTests.test_02_check_constraints) ... ok
+test_03_unique_constraints (__main__.DatabaseObjectTests.test_03_unique_constraints) ... ok
+test_04_foreign_keys (__main__.DatabaseObjectTests.test_04_foreign_keys) ... ok
+test_05_view_student_portrait (__main__.DatabaseObjectTests.test_05_view_student_portrait) ... ok
+test_06_view_ranked_recommendations (__main__.DatabaseObjectTests.test_06_view_ranked_recommendations) ... ok
+test_07_view_authorized_profile (__main__.DatabaseObjectTests.test_07_view_authorized_profile) ... ok
+test_08_trigger_review_apply (__main__.DatabaseObjectTests.test_08_trigger_review_apply) ... ok
+test_09_function_snapshot (__main__.DatabaseObjectTests.test_09_function_snapshot) ... ok
+test_10_function_score_profile_matches_formula (__main__.DatabaseObjectTests.test_10_function_score_profile_matches_formula) ... ok
+test_11_function_generate_recommendations (__main__.DatabaseObjectTests.test_11_function_generate_recommendations) ... ok
+test_12_scoring_scope_rules (__main__.DatabaseObjectTests.test_12_scoring_scope_rules) ... ok
+test_13_index_used_by_opportunity_query (__main__.DatabaseObjectTests.test_13_index_used_by_opportunity_query) ... ok
+test_14_history_is_immutable (__main__.DatabaseObjectTests.test_14_history_is_immutable) ... ok
+test_15_not_null_defaults_and_identity (__main__.DatabaseObjectTests.test_15_not_null_defaults_and_identity) ... ok
+
+
+一次性测试数据库已删除；正式演示库表行数未变。
+----------------------------------------------------------------------
+Ran 15 tests in 11.897s
+
+OK
 test_01_authentication_and_roles (__main__.ApplicationFlowTests.test_01_authentication_and_roles) ... ok
 test_02_evidence_review_recommendation_and_history (__main__.ApplicationFlowTests.test_02_evidence_review_recommendation_and_history) ... ok
 test_03_simulation_changes_no_real_data (__main__.ApplicationFlowTests.test_03_simulation_changes_no_real_data) ... ok
@@ -9,9 +27,11 @@ test_04_scoped_privacy_and_immediate_revocation (__main__.ApplicationFlowTests.t
 test_05_student_cannot_change_other_students_data (__main__.ApplicationFlowTests.test_05_student_cannot_change_other_students_data) ... ok
 test_06_opportunity_lifecycle_feedback_and_frozen_explanation (__main__.ApplicationFlowTests.test_06_opportunity_lifecycle_feedback_and_frozen_explanation) ... ok
 test_07_accounts_and_immutable_policy_versions (__main__.ApplicationFlowTests.test_07_accounts_and_immutable_policy_versions) ... ok
+test_08_plan_reloads_live_requirements_and_protects_history (__main__.ApplicationFlowTests.test_08_plan_reloads_live_requirements_and_protects_history) ... ok
+test_09_history_keeps_catalog_size_after_a_new_tag (__main__.ApplicationFlowTests.test_09_history_keeps_catalog_size_after_a_new_tag) ... ok
 
 ----------------------------------------------------------------------
-Ran 7 tests in 6.602s
+Ran 9 tests in 7.756s
 
 OK
 
