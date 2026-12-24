@@ -23,8 +23,8 @@
 | 部署过程 | [数据库运行](05-database-runbook.md)、[应用部署](06-app-runbook.md) | 复用已安装工具、明确初始化与启动、提供账户和复现方法 |
 | 实测 | [15 项数据库测试与 9 项应用测试](../tests/validation.txt)、[页面截图](../output/app) | 隔离库验证了历史广度、条件变更、试算分数和操作流程，正式库数据保留 |
 | 本地 Git 版本记录 | 项目 `.git` | 按规划、数据库、应用阶段记录提交；运行时和缓存排除 |
-| 五分钟以内的实际展示视频 | [MP4](../output/demo/research-compass-demo.mp4)、[元数据](../output/demo/recording.json) | 198.59 秒，1440 × 900。已解码，七个关键画面已检查 |
-| 用户指定远端交付 | [GitHub / research-compass](https://github.com/Communisttll/python-/tree/research-compass) | 课程设计使用独立分支，保留原有 main 分支 |
+| 五分钟以内的实际展示视频 | [MP4](../output/答辩版/实验四-王唯卓-2024401038.mp4)、[元数据](../output/demo/recording.json) | 4 分 48 秒，1728 × 1080。已解码 7,200 帧并检查 59 个场景 |
+| 远端项目分支 | [GitHub / research-compass](https://github.com/Communisttll/python-/tree/research-compass) | 课程设计使用独立分支，保留原有 main 分支 |
 
 ## 提交前尚需落实
 
@@ -32,8 +32,8 @@
 | --- | --- |
 | 课程平台最终提交 | 依课程入口提交仓库链接、模型、文档和视频 |
 
-数据库平台按用户明确要求采用 **pgAdmin 4 + PostgreSQL**；原通用实验指南中 MySQL 的表述及此差异已在规划中注明。成绩由教师按最终要求评定。
+本项目使用 **PostgreSQL 18** 和 **pgAdmin 4**。
 
-版本库平台原文要求 Gitee，本次按用户提供的 **GitHub** 仓库交付；不把两者写成同一平台或声称已完成 Gitee 上传。
+项目仓库位于 GitHub 的 `research-compass` 分支。
 
-源码、模型、文档、素材、数据库和运行配置均在项目目录内。本轮复用现有环境，调整了画像快照函数、评分函数和应用，未改动数据模型。原有 5 个快照、5 个推荐批次、45 条推荐结果、17 条反馈及 12 个标签保留，历史快照与评分解释的内容校验值未变化。
+初始化数据包括 5 名学生、5 个推荐批次、45 条推荐结果、17 条反馈及 12 个标签。测试在独立数据库执行。

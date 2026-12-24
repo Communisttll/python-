@@ -7,7 +7,7 @@ const OUT = path.resolve(__dirname, "..", "app", "static", "img", "photos");
 fs.mkdirSync(OUT, { recursive: true });
 
 const USERS = [
-  ["student_lin", "林予安", "林", ["#4658a8", "#1c2450"]],
+  ["student_wang", "王唯卓", "王", ["#4658a8", "#1c2450"]],
   ["student_chen", "陈知行", "陈", ["#3f5f9e", "#172a4a"]],
   ["student_zhou", "周亦宁", "周", ["#54509a", "#241f4e"]],
   ["student_xu", "许星河", "许", ["#3d6a94", "#152c46"]],

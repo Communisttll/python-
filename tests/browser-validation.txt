@@ -1,9 +1,5 @@
 Browser checks passed: evidence → review → 96.00 recommendation; simulation; V1/V2 history; scoped mentor access; all roles and mobile layout.
-Screenshots: D:\SQL\research-compass\output\app
-
-Disposable test database removed; main database table counts unchanged.
-
-Video decoded and 7 scene frames verified: 198.59 s, 1440 × 900. Mobile account switch passed.
-Inspection frames: D:\SQL\research-compass\.runtime\video-inspection
-
+Screenshots: output/app
+Student display, number, login and historical portrait checked.
+Video decoded and 59 scene frames verified: 288.00 s, 1728 × 1080. Mobile account switch passed.
 Disposable test database removed; main database table counts unchanged.

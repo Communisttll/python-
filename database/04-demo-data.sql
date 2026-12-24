@@ -1,4 +1,4 @@
--- 全部人物、课程项目和机会为课程演示构造数据。
+-- 成绩、经历、课题和推荐结果均为课程演示数据。
 -- 演示应用账户统一密码：Compass2026!；仅用于本地课程演示。
 BEGIN;
 SET LOCAL search_path=compass,public;
@@ -6,7 +6,7 @@ SET LOCAL TIME ZONE 'Asia/Shanghai';
 
 INSERT INTO compass.account (account_id, login_name, password_hash, display_name, role) VALUES
 (1, 'admin', 'pbkdf2_sha256$300000$67e36195c982e2ab261bb24f37f3b949$76a4a0770f7ca544bd2c8e5edaead83ba0f032d0310025a6ae54d5779685efad', '学业中心管理员', 'admin'),
-(11, 'student_lin', 'pbkdf2_sha256$300000$aa0aa3bb96e347cc04c63457509e0a53$56c22c1f9fcb42b48fdeda974fa7f094254bccd6ae6f512f465d02b45f85fd81', '林予安', 'student'),
+(11, 'student_wang', 'pbkdf2_sha256$300000$aa0aa3bb96e347cc04c63457509e0a53$56c22c1f9fcb42b48fdeda974fa7f094254bccd6ae6f512f465d02b45f85fd81', '王唯卓', 'student'),
 (12, 'student_chen', 'pbkdf2_sha256$300000$8ee570c268c16beac2eb92624dac16fa$7c4726e899fb1eeb509196d32e5fff91b9250462d8264d0d0bc1277a20e27ffb', '陈知行', 'student'),
 (13, 'student_zhou', 'pbkdf2_sha256$300000$f057c36c92a9ec40eabde846dd95b90a$eb5d2bb110a397215dc88c33398da69c0a4a7b0e83651929fb74d8045901ae5b', '周亦宁', 'student'),
 (14, 'student_xu', 'pbkdf2_sha256$300000$25c6997f05c5ba82b848abc644a7348c$1e0012463c242a57e2c1704b50adb44e2005b2b812b1fb36e78633fd92e2a079', '许星河', 'student'),
@@ -16,7 +16,7 @@ INSERT INTO compass.account (account_id, login_name, password_hash, display_name
 (23, 'mentor_gu', 'pbkdf2_sha256$300000$2dadf9aa780be305ddbc9e1354d9abf1$052cbea8a6eeb7b41683dd9b3f33ce39edaae532b7b34fdeead585d1ee7d31a4', '顾老师', 'mentor');
 
 INSERT INTO compass.student (student_id, account_id, student_no, major, cohort, bio) VALUES
-(1, 11, 'DEMO2024001', '计算机科学与技术', 2024, '希望从课程项目走向数据工程科研。'),
+(1, 11, '2024401038', '计算机科学与技术', 2024, '希望从课程项目走向数据工程科研。'),
 (2, 12, 'DEMO2024002', '计算机科学与技术', 2024, '关注可解释机器学习与数据分析。'),
 (3, 13, 'DEMO2024003', '计算机科学与技术', 2024, '希望将嵌入式技能用于边缘计算。'),
 (4, 14, 'DEMO2024004', '计算机科学与技术', 2024, '关注系统实验与可靠软件。'),

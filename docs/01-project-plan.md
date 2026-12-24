@@ -10,11 +10,11 @@
 
 ## 实验依据与差异处理
 
-1. `D:\SQL\Lab 04, Database Design Lab Guide (English).docx`，Lab Tasks、Requirements、Database Design：完成 CDM、LDM、PDM 和 SQL；考核重点为数据库设计与前后端交互。原文指定 MySQL，本项目按用户后续明确要求采用 pgAdmin 4 与 PostgreSQL。
+1. `D:\SQL\Lab 04, Database Design Lab Guide (English).docx`，Lab Tasks、Requirements、Database Design：完成 CDM、LDM、PDM 和 SQL；考核重点为数据库设计与前后端交互。本项目使用 PostgreSQL 和 pgAdmin 4。
 2. `D:\SQL\数据库课程设计选题库_中文.pdf`，第 14 页：选题 12，三类用户，标注实体数 23，七项基本功能。
 3. 同一选题库第 1—2、15 页：不少于 20 个实体，使用 Gitee，描述部署过程，提供交互前端和不超过五分钟的展示视频。
 
-通用 Lab 04 指南另列四个通用题目；本项目按本次专题选题库中的 12 号推进，实验方法和数据库对象要求沿用 Lab 04，数据库平台依用户要求采用 PostgreSQL。实验指南的“至少 8 个实体、7 个关系”是通用下限；本项目按专题要求设计 23 个实体。此处是两份资料的衔接约定，课程最终评分仍以教师要求为准。
+通用 Lab 04 指南另列四个通用题目；本项目按本次专题选题库中的 12 号推进，实验方法和数据库对象要求沿用 Lab 04，数据库采用 PostgreSQL。实验指南的“至少 8 个实体、7 个关系”是通用下限；本项目按专题要求设计 23 个实体。此处是两份资料的衔接约定，课程最终评分仍以教师要求为准。
 
 ## 要求与交付物对照
 
@@ -88,7 +88,7 @@
 | 3 数据库落地 | SQL、模拟数据、视图/索引/触发器/过程 | 在 PostgreSQL 上验证关键业务查询与变更 | 核心已完成，业务验证与 pgAdmin 查询通过 |
 | 4 核心应用 | 账户角色、经历标签、审核、画像、三类推荐、反馈、授权 | 三类用户完成一条真实读写流程 | 已完成，7 组业务测试与浏览器流程通过 |
 | 5 特色与演示 | 差距解释、成长试算、历史变化、完整演示 | 试算不改变真实数据，推荐有可追溯依据 | 已完成，78.86 → 96.00 试算与审核后正式评分一致 |
-| 6 提交准备 | 远端版本库、部署说明、报告素材、展示视频 | 在新启动环境复现，视频不超过五分钟 | 已完成，视频 167.42 秒；已上传 GitHub 独立分支并比对远端提交 |
+| 6 提交准备 | 远端版本库、部署说明、报告素材、展示视频 | 在新启动环境复现，视频不超过五分钟 | 已完成，视频 4 分 48 秒；已上传 GitHub 独立分支并比对远端提交 |
 
 优先把一条端到端流程贯通，再补齐其余页面。遇到细节分歧，以是否影响课程要求、主要业务和演示可信度来决定是否处理。
 
@@ -125,8 +125,8 @@
 
 技术形态采用 PostgreSQL、Python 单体服务和本地静态前端；库版本在应用阶段根据已安装环境确定。模型绘图复用捆绑的 Graphviz，不需要联网下载绘图环境。
 
-展示视频已录制并检查，时长 167.42 秒；执行与成片元数据保存在 `tests/demo-validation.txt`、`tests/artifact-validation.json` 和 `output/demo/recording.json`。
+展示视频已录制并检查，时长 4 分 48 秒；执行与成片元数据保存在 `tests/demo-validation.txt`、`tests/artifact-validation.json` 和 `output/demo/recording.json`。
 
-用户本次提供 `https://github.com/Communisttll/python-` 作为交付仓库。该仓库已有 Python 作业，课程设计采用独立 `research-compass` 分支；本次按用户指定使用 GitHub，题库原文的 Gitee 要求保留为平台差异说明。远端是否上传，以实际推送和远端提交编号比对为准。
+课程设计位于 [GitHub 项目分支](https://github.com/Communisttll/python-/tree/research-compass)，与原有 Python 作业分开管理。
 
 已成功推送并核对 `research-compass` 分支；原 `main` 仍为 `1abd169e718454634a6db0dc002d2319f5c6b8aa`。源码、模型、文档与视频均在项目分支，运行时目录未纳入 Git。

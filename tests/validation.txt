@@ -17,9 +17,10 @@ test_15_not_null_defaults_and_identity (__main__.DatabaseObjectTests.test_15_not
 
 一次性测试数据库已删除；正式演示库表行数未变。
 ----------------------------------------------------------------------
-Ran 15 tests in 11.897s
+Ran 15 tests in 11.062s
 
 OK
+
 test_01_authentication_and_roles (__main__.ApplicationFlowTests.test_01_authentication_and_roles) ... ok
 test_02_evidence_review_recommendation_and_history (__main__.ApplicationFlowTests.test_02_evidence_review_recommendation_and_history) ... ok
 test_03_simulation_changes_no_real_data (__main__.ApplicationFlowTests.test_03_simulation_changes_no_real_data) ... ok
@@ -31,7 +32,7 @@ test_08_plan_reloads_live_requirements_and_protects_history (__main__.Applicatio
 test_09_history_keeps_catalog_size_after_a_new_tag (__main__.ApplicationFlowTests.test_09_history_keeps_catalog_size_after_a_new_tag) ... ok
 
 ----------------------------------------------------------------------
-Ran 9 tests in 7.756s
+Ran 9 tests in 7.186s
 
 OK
 

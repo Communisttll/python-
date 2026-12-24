@@ -63,17 +63,21 @@ class ApplicationFlowTests(unittest.TestCase):
     def test_01_authentication_and_roles(self):
         anonymous = app.test_client()
         self.request(anonymous, "GET", "/student/workspace", status=401)
-        self.request(anonymous, "POST", "/login", {"login_name": "student_lin", "password": "wrong"}, status=401)
-        for name, role in (("student_lin", "student"), ("mentor_zhang", "mentor"), ("admin", "admin")):
+        self.request(anonymous, "POST", "/login", {"login_name": "student_wang", "password": "wrong"}, status=401)
+        for name, role in (("student_wang", "student"), ("mentor_zhang", "mentor"), ("admin", "admin")):
             client = self.client(name)
             data = self.request(client, "GET", f"/{role}/workspace")
             self.assertEqual(data["user"]["role"], role)
+            if role == "student":
+                self.assertEqual(data["user"]["display_name"], "王唯卓")
+                for portrait in [data["portrait"], data["snapshots"][0]["snapshot_data"]]:
+                    self.assertEqual((portrait["display_name"], portrait["student_no"]), ("王唯卓", "2024401038"))
             self.assertNotIn("password_hash", str(data))
             other = "admin" if role != "admin" else "student"
             self.request(client, "GET", f"/{other}/workspace", status=403)
 
     def test_02_evidence_review_recommendation_and_history(self):
-        student, admin = self.client("student_lin"), self.client("admin")
+        student, admin = self.client("student_wang"), self.client("admin")
         original = self.request(student, "GET", "/student/recommendations")
         self.assertEqual(self.target(original)["total_score"], 78.86)
         record = self.request(student, "POST", "/student/records/course", {"course_id": 3, "term": "2026秋", "grade": 95})
@@ -93,7 +97,7 @@ class ApplicationFlowTests(unittest.TestCase):
         self.assertEqual(self.target(history)["total_score"], 96)
 
     def test_03_simulation_changes_no_real_data(self):
-        student = self.client("student_lin")
+        student = self.client("student_wang")
         before = self.request(student, "GET", "/student/workspace")
         before_counts = counts(self.database)
         result = self.request(student, "POST", "/student/simulate", {"overrides": {"3": 3}})
@@ -110,7 +114,7 @@ class ApplicationFlowTests(unittest.TestCase):
         self.assertEqual(before, self.request(student, "GET", "/student/workspace"))
 
     def test_04_scoped_privacy_and_immediate_revocation(self):
-        student, zhang, du, gu = (self.client(n) for n in ("student_lin", "mentor_zhang", "mentor_du", "mentor_gu"))
+        student, zhang, du, gu = (self.client(n) for n in ("student_wang", "mentor_zhang", "mentor_du", "mentor_gu"))
         visible = self.request(zhang, "GET", "/mentor/students/1")
         self.assertEqual(set(visible["records"]), {"course"})
         self.assertTrue(all("evidence" not in t for t in visible["profile"]["approved_tags"]))
@@ -125,7 +129,7 @@ class ApplicationFlowTests(unittest.TestCase):
         self.assertEqual(self.request(zhang, "GET", "/mentor/workspace")["students"], [])
 
     def test_05_student_cannot_change_other_students_data(self):
-        student, other = self.client("student_lin"), self.client("student_chen")
+        student, other = self.client("student_wang"), self.client("student_chen")
         before = self.request(student, "GET", "/student/workspace")
         self.request(student, "PUT", "/student/records/course/21", {"course_id": 2, "term": "2026秋", "grade": 99}, status=404)
         self.request(student, "PUT", "/student/tags/3", {"level": 3, "evidence": [{"kind": "course", "source_id": 21, "description": "引用了别人的课程"}]}, status=400)
@@ -135,7 +139,7 @@ class ApplicationFlowTests(unittest.TestCase):
         self.assertEqual(before, self.request(student, "GET", "/student/workspace"))
 
     def test_06_opportunity_lifecycle_feedback_and_frozen_explanation(self):
-        mentor, other, student = (self.client(n) for n in ("mentor_zhang", "mentor_du", "student_lin"))
+        mentor, other, student = (self.client(n) for n in ("mentor_zhang", "mentor_du", "student_wang"))
         project = self.request(mentor, "POST", "/projects", {"project_title": "测试课题", "research_direction": "数据库", "summary": "学生参与数据分析", "status": "ongoing", "starts_on": "2026-12-01"})
         data = {"target_kind": "project", "source_id": project["project_id"], "headline": "测试课题招募", "summary": "独立测试机会", "status": "published", "requirements": [{"tag_id": 1, "required_level": 3, "importance": 5}]}
         target_id = self.request(mentor, "POST", "/targets", data)["target_id"]
@@ -155,7 +159,7 @@ class ApplicationFlowTests(unittest.TestCase):
         self.assertEqual(self.target(historical, target_id)["explanation_data"]["headline"], "测试课题招募")
 
     def test_07_accounts_and_immutable_policy_versions(self):
-        admin, student = self.client("admin"), self.client("student_lin")
+        admin, student = self.client("admin"), self.client("student_wang")
         old = self.request(student, "GET", "/student/recommendations")
         new = self.request(admin, "POST", "/admin/accounts", {"role": "student", "display_name": "测试学生", "login_name": "test_student", "password": "Compass2026!", "student_no": "TEST001", "major": "计算机科学", "cohort": 2026})
         fresh = self.client("test_student")
@@ -171,7 +175,7 @@ class ApplicationFlowTests(unittest.TestCase):
         self.request(fresh, "GET", "/student/workspace", status=401)
 
     def test_08_plan_reloads_live_requirements_and_protects_history(self):
-        student, mentor = (self.client(n) for n in ("student_lin", "mentor_zhang"))
+        student, mentor = (self.client(n) for n in ("student_wang", "mentor_zhang"))
         before = self.request(student, "POST", "/student/simulate")
         current = self.target(self.request(student, "GET", "/student/recommendations"))
         project = self.target({"items": self.request(mentor, "GET", "/mentor/workspace")["targets"]})
@@ -198,7 +202,7 @@ class ApplicationFlowTests(unittest.TestCase):
         self.assertFalse(self.target(self.request(student, "GET", "/student/recommendations"))["available"])
 
     def test_09_history_keeps_catalog_size_after_a_new_tag(self):
-        student, admin = self.client("student_lin"), self.client("admin")
+        student, admin = self.client("student_wang"), self.client("admin")
         v1 = self.request(student, "GET", "/student/workspace")["snapshots"][0]["snapshot_data"]
         self.assertEqual((v1["axis_version"], v1["catalog_size"]), (1, 12))
         self.request(admin, "POST", "/admin/tags", {"category_id": 2, "tag_code": "EXTRA",

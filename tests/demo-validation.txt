@@ -1,29 +1,66 @@
-ENCODER video/mp4
-SCENE 0s 科研导航 · 学生画像与科研推荐系统
-SCENE 9s 01 / 三类角色
-SCENE 16s 02 / 从成长概览找到方向
-SCENE 26s 02B / 八维画像
-SCENE 32s 03 / 推荐从真实画像出发
-SCENE 39s 04 / 完善课程经历
-SCENE 46s 05 / 提交能力及证据
-SCENE 53s 06 / 解释分数与能力差距
-SCENE 62s 06B / 先试算 2 级
-SCENE 68s 07 / 成长路线试算
-SCENE 79s 08 / 超过要求还会加分吗？
-SCENE 86s 09 / 学生掌握资料开放范围
-SCENE 93s 10 / 管理员核对证据
-SCENE 102s 11 / 策略有版本，反馈可观察
-SCENE 110s 12 / 刷新正式推荐
-SCENE 121s 13 / 保存每一次成长
-SCENE 127s 13B / 对照两版推荐
-SCENE 134s 14 / 历史评分仍可追溯
-SCENE 142s 15 / 导师按授权范围查看
-SCENE 154s 16 / 授权可随时撤销
-SCENE 160s 17 / 撤销后，导师无法继续查看
-SCENE 167s 18 / 导师维护机会与能力要求
-SCENE 175s 19 / 从模型到实际运行
-SCENE 182s 20 / 在 PostgreSQL 中验证
-SCENE 194s 科研导航 / 成长有迹可循
-VIDEO D:\SQL\research-compass\output\demo\research-compass-demo.mp4 | 198.6 s | 6030413 bytes | 1440 × 900
+VIDEO output/答辩版/实验四-王唯卓-2024401038.mp4
+MP4 H.264 High 4.0 | 1728 × 1080 | 25 fps | 288 s | 7200 frames | 9 chapters
+SHA256 9d510ba9f2c69bb3df8ae490289b584c74d61d96ddb5c609fe19ecbc6485a594
+Full video decode: 7200 frames, continuous presentation timestamps.
+Windows MediaPlayer: CanSeek=True. Forward and backward playback checks passed at 89, 134, 269, 12, 184, 103, 223, 286, 1 seconds.
+Chromium: 59 scene seeks and screenshots passed.
 
-Disposable test database removed; main database table counts unchanged.
+SCENE 01 0.00s 选题 12 · 数据库设计
+SCENE 02 6.00s 学生画像 · 三种身份
+SCENE 03 10.80s 学生画像 · 成长概览
+SCENE 04 16.20s 学生画像 · 八维画像
+SCENE 05 21.00s 学生画像 · 三类推荐
+SCENE 06 26.60s 学生画像 · 查看依据
+SCENE 07 32.20s 学生画像 · 拆解分数
+SCENE 08 39.20s 学生画像 · 点击与反馈
+SCENE 09 44.00s 学生画像 · 反馈已保存
+SCENE 10 46.80s 证据与试算 · 补充课程
+SCENE 11 50.00s 证据与试算 · 课程证据
+SCENE 12 54.20s 证据与试算 · 能力与兴趣
+SCENE 13 57.80s 证据与试算 · 申报能力
+SCENE 14 63.28s 证据与试算 · 正式分数未变
+SCENE 15 66.92s 证据与试算 · 试算 2 级
+SCENE 16 71.28s 证据与试算 · 试算 3 级
+SCENE 17 76.80s 证据与试算 · 试算 4 级
+SCENE 18 81.40s 证据与试算 · 选择导师
+SCENE 19 84.00s 证据与试算 · 按范围授权
+SCENE 20 88.80s 学业中心 · 管理员入口
+SCENE 21 93.52s 学业中心 · 管理概览
+SCENE 22 98.72s 学业中心 · 账户管理
+SCENE 23 103.20s 学业中心 · 标签与目录
+SCENE 24 107.00s 学业中心 · 分类与等级
+SCENE 25 110.60s 学业中心 · 实时画像宽表
+SCENE 26 116.00s 学业中心 · 查看画像
+SCENE 27 120.40s 学业中心 · 反馈日志
+SCENE 28 126.00s 学业中心 · 按态度筛选
+SCENE 29 129.80s 学业中心 · 材料审核
+SCENE 30 133.32s 学业中心 · 提交审核结论
+SCENE 31 139.52s 学业中心 · 审核已生效
+SCENE 32 144.48s 学业中心 · 审核触发器
+SCENE 33 150.32s 学业中心 · 推荐策略
+SCENE 34 155.68s 推荐与快照 · 刷新正式推荐
+SCENE 35 160.08s 推荐与快照 · 正式推荐 V2
+SCENE 36 165.68s 推荐与快照 · 画像快照
+SCENE 37 169.92s 推荐与快照 · 分数为何上升
+SCENE 38 174.48s 推荐与快照 · 逐项对照
+SCENE 39 179.80s 推荐与快照 · 回看历史
+SCENE 40 184.40s 导师与授权 · 导师入口
+SCENE 41 187.40s 导师与授权 · 导师工作台
+SCENE 42 191.20s 导师与授权 · 机会管理
+SCENE 43 194.80s 导师与授权 · 课题要求
+SCENE 44 200.00s 导师与授权 · 授权学生
+SCENE 45 203.60s 导师与授权 · 查看开放范围
+SCENE 46 207.80s 导师与授权 · 核对课程
+SCENE 47 212.20s 导师与授权 · 学生撤销授权
+SCENE 48 216.80s 导师与授权 · 撤销即时生效
+SCENE 49 221.80s 导师与授权 · 核验接口
+SCENE 50 226.80s 数据建模 · 实体与联系
+SCENE 51 231.80s 数据建模 · 能力证据
+SCENE 52 236.80s 数据建模 · 推荐与反馈
+SCENE 53 241.80s 数据建模 · 模型转换
+SCENE 54 248.80s SQL 验证 · 约束验证
+SCENE 55 255.20s SQL 验证 · 索引验证
+SCENE 56 261.20s SQL 验证 · 视图与函数
+SCENE 57 266.80s SQL 验证 · SQL 复核
+SCENE 58 274.80s 部署与测试 · 本机部署
+SCENE 59 282.80s 部署与测试 · 实验结果

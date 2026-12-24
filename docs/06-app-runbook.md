@@ -53,13 +53,13 @@ python -m venv .venv
 
 ## 演示账户
 
-所有账户初始演示密码为 `Compass2026!`，资料均为构造数据。
+所有账户初始演示密码为 `Compass2026!`，课程成绩和科研经历均为模拟数据。
 
 | 角色 | 登录名 | 主要场景 |
 | --- | --- | --- |
-| 学生 | `student_lin` | 统计能力待审，可完整演示补充、审核与提升 |
+| 学生 | `student_wang` | 统计能力待审，可完整演示补充、审核与提升 |
 | 其他学生 | `student_chen`、`student_zhou`、`student_xu`、`student_su` | 不同能力结构与推荐结果 |
-| 导师 | `mentor_zhang` | 数据工程机会；初始可看林予安的画像摘要与课程 |
+| 导师 | `mentor_zhang` | 数据工程机会；初始可看王唯卓的画像摘要与课程 |
 | 其他导师 | `mentor_du`、`mentor_gu` | 不同研究方向与授权范围 |
 | 管理员 | `admin` | 材料审核、标签目录、策略版本和账户 |
 
@@ -129,7 +129,7 @@ python -m venv .venv
 
 源码、SQL、模型、文档、测试记录和正式展示素材进入 Git；`.runtime`、虚拟环境、会话密钥、数据库文件和工具缓存均已排除。
 
-本项目已有规划、模型与数据库阶段提交，本阶段补充应用与正式演示素材。用户提供的远端为 `https://github.com/Communisttll/python-`，课程设计使用独立 `research-compass` 分支，保留远端原 `main` 分支的 Python 作业。
+课程设计托管在 [GitHub 项目分支](https://github.com/Communisttll/python-/tree/research-compass)。
 
 项目分支已推送并比对远端提交。获取课程设计时请指定分支：
 
@@ -137,4 +137,4 @@ python -m venv .venv
 git clone --branch research-compass --single-branch https://github.com/Communisttll/python-.git research-compass
 ```
 
-题库原文要求 Gitee，本次按照用户提供的 GitHub 仓库交付；平台差异在规划和验收索引中明确记录。推送后用 `git ls-remote origin refs/heads/research-compass` 与本地提交编号比对。
+使用 `git ls-remote origin refs/heads/research-compass` 可以核对远端提交编号。

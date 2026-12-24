@@ -231,7 +231,7 @@ class DatabaseObjectTests(unittest.TestCase):
         cases = [
             ("uq_account_1", "INSERT INTO account(login_name,password_hash,display_name,role) VALUES ('admin','x','重复登录名','admin')"),
             ("uq_course_1", "INSERT INTO course(course_code,course_name,credits) SELECT course_code,'重复课程',1 FROM course ORDER BY course_id LIMIT 1"),
-            ("uq_student_2", "INSERT INTO student(student_no,major,cohort,account_id) VALUES ('DEMO2024001','重复学号',2024,1)"),
+            ("uq_student_2", "INSERT INTO student(student_no,major,cohort,account_id) VALUES ('2024401038','重复学号',2024,1)"),
             ("uq_student_tag_1", "INSERT INTO student_tag(level,student_id,tag_id) VALUES (3,1,1)"),
             ("uq_target_requirement_1", "INSERT INTO target_requirement(required_level,importance,target_id,tag_id) VALUES (3,3,101,1)"),
             ("uq_recommendation_item_1", "INSERT INTO recommendation_item(ability_score,interest_score,total_score,explanation_data,run_id,target_id) SELECT 1,1,1,'{}'::jsonb,run_id,target_id FROM recommendation_item ORDER BY item_id LIMIT 1"),

@@ -5,7 +5,7 @@ const path = require("node:path");
 const { chromium } = require("playwright");
 const root = path.resolve(__dirname,"..");
 const runtime = path.join(root,".runtime","browser-demo");
-const out = path.join(root,"output","demo");
+const out = path.join(runtime,"recording");
 const base = process.env.COMPASS_BASE_URL || "http://127.0.0.1:8009";
 const sleep = ms => new Promise(resolve=>setTimeout(resolve,ms));
 const timeline = [];
@@ -77,7 +77,7 @@ const timeline = [];
     await page.setContent(`<html lang="zh-CN"><body style="margin:0;font-family:'Microsoft YaHei UI',sans-serif;background:#f4f6fb;color:#192145;padding:65px 95px">
       <style>h1{font-size:39px;margin:12px 0}p{font-size:19px;color:#455477}pre{background:#1a2344;color:#fff;padding:30px 40px;font:22px/1.65 Consolas,monospace;border-radius:18px;margin:35px 0}table{border-collapse:collapse;width:100%;background:white;font-size:22px;text-align:center}td,th{border-bottom:1px solid #dce1ee;padding:20px}th{color:#455477;font-size:18px;font-weight:500}td:nth-child(5){font-weight:700;color:#263473;background:#f9f0de}</style>
       <div style="letter-spacing:2px;color:#405083">RESEARCH COMPASS　/　POSTGRESQL</div>
-      <h1>从数据库核对两次正式推荐</h1><p>林予安　·　校园科研机会数据平台　·　隔离演示库实查</p>
+      <h1>从数据库核对两次正式推荐</h1><p>王唯卓　·　校园科研机会数据平台　·　隔离演示库实查</p>
       <pre></pre><table><thead><tr><th>画像</th><th>机会排名</th><th>能力原始分</th><th>兴趣原始分</th><th>总匹配分</th><th>策略版本</th></tr></thead><tbody></tbody></table>
       <p>在 pgAdmin 4 中运行 database/06-demo-queries.sql 可复核。试算没有生成推荐批次。</p></body></html>`);
     await page.evaluate(({query,rows})=>{
@@ -100,7 +100,7 @@ const timeline = [];
       await page.goto(base);await page.locator("#login-screen").waitFor({state:"visible"});
     },7);
     await stage("02 / 从成长概览找到方向","已申报的统计能力正在审核，目标课题在 9 个机会里排第 2。",async()=>{
-      await login("student_lin");
+      await login("student_wang");
       await page.locator("html.campus-on,html.campus-fallback").waitFor({state:"attached"});
     },7);
     await stage("02B / 八维画像","四项能力与四项投入分开展示，正式推荐按每个机会的具体要求计算。",async()=>{
@@ -152,7 +152,7 @@ const timeline = [];
     },8);
     await logout();
     await stage("12 / 刷新正式推荐","材料审核通过后，保存新画像并重新计算；目标课题正式得分达到 96.00。",async()=>{
-      await login("student_lin");await nav("recommendations");await click('[data-action="generate"]');
+      await login("student_wang");await nav("recommendations");await click('[data-action="generate"]');
       await page.getByText("画像 V2",{exact:false}).first().waitFor();
     },10);
     await stage("13 / 保存每一次成长","统计分析通过 3 级审核。专业技能新增一项，平均等级随之变化。",async()=>{
@@ -176,7 +176,7 @@ const timeline = [];
     },9);
     await close();await logout();
     await stage("16 / 授权可随时撤销","取消向张老师开放的范围并保存，撤销立即生效。",async()=>{
-      await login("student_lin");await nav("grants");await click('[data-action="grant"][data-id="1"]');
+      await login("student_wang");await nav("grants");await click('[data-action="grant"][data-id="1"]');
       for(const checkbox of await page.locator('#modal [name="scope"]').all()) await checkbox.uncheck();
     },5);
     await save();await logout();

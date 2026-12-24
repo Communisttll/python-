@@ -1,4 +1,5 @@
 const assert = require("node:assert/strict");
+const {createHash} = require("node:crypto");
 const fs = require("node:fs/promises");
 const path = require("node:path");
 const {pathToFileURL} = require("node:url");
@@ -8,17 +9,21 @@ const runtime = path.join(root,".runtime","browser-check");
 
 (async()=>{
   const recording=JSON.parse(await fs.readFile(path.join(root,"output","demo","recording.json"),"utf8"));
+  const file=path.join(root,"output","demo",recording.file);
+  const bytes=await fs.readFile(file);
+  assert.equal(bytes.length,recording.bytes);
+  assert.equal(createHash("sha256").update(bytes).digest("hex"),recording.sha256);
   const inspection=path.join(root,".runtime","video-inspection");
   await fs.mkdir(inspection,{recursive:true});
   const context=await chromium.launchPersistentContext("",{
     executablePath:process.env.COMPASS_BROWSER || "C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe",
-    headless:true,viewport:{width:1440,height:900},locale:"zh-CN",timezoneId:"Asia/Shanghai",
+    headless:true,viewport:{width:recording.width,height:recording.height},locale:"zh-CN",timezoneId:"Asia/Shanghai",
     env:{...process.env,TEMP:path.join(root,".runtime","tmp"),TMP:path.join(root,".runtime","tmp"),APPDATA:path.join(runtime,"roaming"),LOCALAPPDATA:path.join(runtime,"local")},
     args:["--no-first-run","--disable-breakpad","--disable-crash-reporter","--disk-cache-size=1024","--disable-gpu-shader-disk-cache"]
   });
   try {
     const page=context.pages()[0];page.setDefaultTimeout(10000);
-    await page.goto(pathToFileURL(path.join(root,"output","demo",recording.file)).href);
+    await page.goto(pathToFileURL(file).href);
     const video=page.locator("video");await video.waitFor();
     const metadata=await video.evaluate(async video=>{
       if(video.readyState<1) await new Promise(resolve=>video.addEventListener("loadedmetadata",resolve,{once:true}));
@@ -26,19 +31,29 @@ const runtime = path.join(root,".runtime","browser-check");
       return {duration:video.duration,width:video.videoWidth,height:video.videoHeight};
     });
     assert(metadata.duration>150 && metadata.duration<300);
-    assert.equal(metadata.width,1440);assert.equal(metadata.height,900);
-    const chapters=["科研导航 ·","07 /","10 /","13B /","15 /","17 /","20 /"];
+    assert.equal(metadata.duration,recording.duration_seconds);
+    assert.equal(metadata.width,recording.width);
+    assert.equal(metadata.height,recording.height);
+    assert.equal(Math.round(metadata.duration*recording.fps),recording.frames_captured);
+    assert.equal(recording.timeline.length,59);
     const samples=[];
-    for (const title of chapters) {
-      const scene=recording.timeline.find(s=>s.title.startsWith(title));
-      const time=Math.min(scene.time+2,metadata.duration-1);
-      await video.evaluate(async(video,time)=>{
-        await new Promise(resolve=>{video.addEventListener("seeked",resolve,{once:true});video.currentTime=time;});
+    for (const [i,scene] of recording.timeline.entries()) {
+      const end=recording.timeline[i+1]?.time ?? metadata.duration;
+      assert(end>scene.time && end<=metadata.duration);
+      const time=Number(((scene.time+end)/2).toFixed(2));
+      const actual=await video.evaluate(async(video,time)=>{
+        await new Promise((resolve,reject)=>{
+          const timer=setTimeout(()=>reject(new Error("Video seek timed out")),5000);
+          video.addEventListener("seeked",()=>{clearTimeout(timer);resolve();},{once:true});
+          video.currentTime=time;
+        });
+        return {time:video.currentTime,ready:video.readyState};
       },time);
-      const filename=`${Math.round(time)}s.png`;
+      assert(actual.ready>=2 && Math.abs(actual.time-time)<0.08,scene.title);
+      const filename=String(i+1).padStart(2,"0")+"-"+scene.title+".png";
       samples.push({title:scene.title,time});
-      await video.screenshot({path:path.join(inspection,filename)});
-      if(title === "07 /") await video.screenshot({path:path.join(root,"output","demo","poster.png")});
+      const frame=await video.screenshot({path:path.join(inspection,filename)});
+      if(scene.title==="试算 3 级") await fs.writeFile(path.join(root,"output","demo","poster.png"),frame);
     }
     await context.clearCookies();
     await page.setViewportSize({width:390,height:844});

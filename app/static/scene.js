@@ -115,7 +115,7 @@
     const PHOTO_DIR = "/static/img/photos";
     const PHOTO_EXT = "svg";
     const USER_BY_NAME = {
-      "林予安": "student_lin", "陈知行": "student_chen", "周亦宁": "student_zhou",
+      "王唯卓": "student_wang", "陈知行": "student_chen", "周亦宁": "student_zhou",
       "许星河": "student_xu", "苏沐": "student_su",
       "张老师": "mentor_zhang", "杜老师": "mentor_du", "顾老师": "mentor_gu",
       "学业中心管理员": "admin"
